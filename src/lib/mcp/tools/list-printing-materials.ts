@@ -10,16 +10,14 @@ export default defineTool({
   handler: async (_, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const { data, error } = await supabaseForUser(ctx)
-      .from("materials")
-      .select("code, name, family, stock_kg")
-      .eq("active", true)
-      .eq("process", "3d_printing")
+      .from("printing_material_catalog")
+      .select("code, name, family, in_stock")
       .order("family");
     if (error) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
-    const rows = (data ?? []).map((m: any) => ({
-      code: m.code, name: m.name, family: m.family, in_stock: Number(m.stock_kg ?? 0) > 0,
+    const rows = (data ?? []).map((m) => ({
+      code: m.code, name: m.name, family: m.family, in_stock: m.in_stock,
     }));
     return {
       content: [{ type: "text", text: JSON.stringify(rows, null, 2) }],

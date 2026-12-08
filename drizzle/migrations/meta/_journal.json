@@ -85,6 +85,13 @@
       "when": 1793104156110,
       "tag": "0011_mail_sync_scheduler",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796721336704,
+      "tag": "0012_customer_printing_material_catalog",
+      "breakpoints": true
     }
   ]
 }

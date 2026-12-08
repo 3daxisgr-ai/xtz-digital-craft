@@ -1561,6 +1561,39 @@ export type Database = {
         }
         Relationships: []
       }
+      printing_material_catalog: {
+        Row: {
+          code: string
+          family: string
+          in_stock: boolean
+          material_id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          family: string
+          in_stock: boolean
+          material_id: string
+          name: string
+        }
+        Update: {
+          code?: string
+          family?: string
+          in_stock?: boolean
+          material_id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "printing_material_catalog_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: true
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       production_jobs: {
         Row: {
           actual_finish: string | null
