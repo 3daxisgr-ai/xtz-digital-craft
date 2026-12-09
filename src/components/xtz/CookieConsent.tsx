@@ -131,7 +131,7 @@ export function CookieConsent() {
   ];
 
   const btn =
-    "min-h-10 px-3 py-2 border border-border bg-secondary/70 text-secondary-foreground font-display text-[13px] leading-tight " +
+    "min-h-11 px-3 py-2 border border-border bg-secondary/70 text-secondary-foreground font-display text-[13px] leading-tight " +
     "transition-colors hover:border-primary/70 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
@@ -140,7 +140,7 @@ export function CookieConsent() {
       aria-modal="false"
       aria-labelledby={`${ids}-title`}
       aria-describedby={`${ids}-desc`}
-      className="fixed z-[60] bottom-3 inset-x-3 sm:inset-x-auto sm:left-5 sm:bottom-5 sm:w-[440px] max-h-[calc(100dvh-1.5rem)] overflow-y-auto border border-border bg-popover/95 text-popover-foreground backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-500"
+      className="fixed z-[60] bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:left-5 sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:w-[440px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain border border-border bg-popover/95 text-popover-foreground backdrop-blur-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-500"
       style={{ boxShadow: "var(--shadow-deep)" }}
     >
       <div aria-hidden className="h-px w-full bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
@@ -152,7 +152,7 @@ export function CookieConsent() {
               type="button"
               onClick={close}
               aria-label={c.close}
-              className="-m-2 p-2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-m-3 grid size-11 shrink-0 place-items-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-4" />
             </button>

@@ -396,6 +396,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       if (saved === "EN" || saved === "GR") setLangState(saved);
     } catch {}
   }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang === "GR" ? "el" : "en";
+  }, [lang]);
   // Saved only when the visitor actually picks a language (a necessary, user-requested preference).
   const setLang = (l: Lang) => {
     setLangState(l);

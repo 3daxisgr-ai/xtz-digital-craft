@@ -26,6 +26,7 @@ import capProto2 from "@/assets/cap-proto-2.jpg";
 import capProto3 from "@/assets/cap-proto-3.jpg";
 import capMass2 from "@/assets/cap-mass-2.jpg";
 import capMass3 from "@/assets/cap-mass-3.jpg";
+import { photoProps } from "@/lib/photo";
 
 // Each capability page uses three distinct images: hero, showcase, CTA.
 const heroImages: Record<CapabilitySlug, string> = {
@@ -438,9 +439,9 @@ function CapabilityPage() {
 
       {/* Hero image banner */}
       <section className="relative w-full overflow-hidden">
-        <div className="relative h-[68vh] min-h-[520px] max-h-[820px] w-full">
+        <div className="relative h-[68svh] min-h-[520px] max-h-[820px] w-full">
           <img
-            src={heroImg}
+            {...photoProps(heroImg)}
             alt={titleMap[cap.slug]}
             className="absolute inset-0 h-full w-full object-cover"
             loading="eager"
@@ -520,7 +521,7 @@ function CapabilityPage() {
           <div className="order-1 lg:order-2 relative">
             <div className="relative aspect-[4/5] lg:aspect-[5/6] overflow-hidden rounded-sm shadow-2xl shadow-black/50 ring-1 ring-white/10">
               <img
-                src={showcaseImg}
+                {...photoProps(showcaseImg, "(min-width: 1024px) 50vw, 100vw")}
                 alt=""
                 aria-hidden
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 hover:scale-105"
@@ -536,7 +537,7 @@ function CapabilityPage() {
       <section className="relative w-full overflow-hidden">
         <div className="relative h-[40vh] min-h-[320px] max-h-[520px]">
           <img
-            src={ctaImg}
+            {...photoProps(ctaImg)}
             alt=""
             aria-hidden
             className="absolute inset-0 h-full w-full object-cover"
@@ -613,7 +614,7 @@ function CapabilityPage() {
           <div className="relative">
             <div className="relative aspect-[4/3] overflow-hidden rounded-sm shadow-2xl shadow-black/50 ring-1 ring-white/10">
               <img
-                src={showcaseImg}
+                {...photoProps(showcaseImg, "(min-width: 1024px) 50vw, 100vw")}
                 alt=""
                 aria-hidden
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 hover:scale-105"
@@ -642,7 +643,7 @@ function CapabilityPage() {
       {/* CTA — bright with image background */}
       <section className="relative px-6 md:px-12 py-24 overflow-hidden">
         <img
-          src={ctaImg}
+          {...photoProps(ctaImg)}
           alt=""
           aria-hidden
           className="absolute inset-0 h-full w-full object-cover"
@@ -684,7 +685,7 @@ function CapabilityPage() {
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img
-                    src={heroImages[r.slug]}
+                    {...photoProps(heroImages[r.slug], "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw")}
                     alt=""
                     aria-hidden
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"

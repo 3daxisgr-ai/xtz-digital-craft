@@ -1,15 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { Navigation } from "@/components/xtz/Navigation";
 import { IntroScene } from "@/components/xtz/IntroScene";
-import { PortfolioReel } from "@/components/xtz/PortfolioReel";
-import { About } from "@/components/xtz/About";
-import { HowItWorks } from "@/components/xtz/HowItWorks";
-import { ProjectCTA } from "@/components/xtz/ProjectCTA";
-
 import { Footer } from "@/components/xtz/Footer";
 import { Metrics } from "@/components/xtz/Metrics";
-import { Collaborations } from "@/components/xtz/Collaborations";
 import heroLaser from "@/assets/hero-laser.jpg.asset.json";
+import { photoUrl } from "@/lib/photo";
+
+const About = lazy(() => import("@/components/xtz/About").then((m) => ({ default: m.About })));
+const HowItWorks = lazy(() => import("@/components/xtz/HowItWorks").then((m) => ({ default: m.HowItWorks })));
+const PortfolioReel = lazy(() => import("@/components/xtz/PortfolioReel").then((m) => ({ default: m.PortfolioReel })));
+const Collaborations = lazy(() => import("@/components/xtz/Collaborations").then((m) => ({ default: m.Collaborations })));
+const ProjectCTA = lazy(() => import("@/components/xtz/ProjectCTA").then((m) => ({ default: m.ProjectCTA })));
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +30,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: `https://www.toreo.gr${heroLaser.url}` },
     ],
     links: [
-      { rel: "preload", as: "image", href: heroLaser.url },
+      { rel: "preload", as: "image", href: photoUrl(heroLaser.url) },
       { rel: "canonical", href: "https://www.toreo.gr/" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -68,12 +70,12 @@ function Index() {
         }}
       />
       <Metrics />
-      <About />
-      <HowItWorks />
-      <PortfolioReel />
-      <Collaborations />
-      <ProjectCTA />
-      
+      <Suspense fallback={null}><About /></Suspense>
+      <Suspense fallback={null}><HowItWorks /></Suspense>
+      <Suspense fallback={null}><PortfolioReel /></Suspense>
+      <Suspense fallback={null}><Collaborations /></Suspense>
+      <Suspense fallback={null}><ProjectCTA /></Suspense>
+
       <Footer />
     </main>
   );

@@ -311,7 +311,7 @@ function RequestPage() {
   }
 
   return (
-    <main className="bg-black text-foreground min-h-screen">
+    <main className="bg-black text-foreground min-h-svh">
       <Navigation />
       <section className="relative min-h-screen w-full inox-surface py-24 md:py-32 overflow-hidden">
         <div className="absolute inset-0 opacity-30 pointer-events-none"
@@ -527,7 +527,7 @@ function DesignInputSelector({ value, onChange }: { value: unknown; onChange: (t
 }
 
 function DesignInputFields({ type, values, onChange }: { type: DesignInputType; values: Record<string, any>; onChange: (p: Record<string, any>) => void }) {
-  const area = "mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm";
+  const area = "mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm";
   if (type === "file") return null;
   return (
     <div className="space-y-4">
@@ -724,7 +724,7 @@ function DesignFields({ values, onChange }: any) {
           onChange={(e) => onChange({ description: e.target.value })}
           rows={5}
           maxLength={2000}
-          className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm"
+          className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm"
         />
       </div>
       <div className="grid gap-2">
@@ -748,7 +748,7 @@ function NotesField({ values, onChange }: any) {
         rows={4}
         maxLength={2000}
         placeholder="Anything else our team should know."
-        className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm"
+        className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm"
       />
     </div>
   );
@@ -770,7 +770,7 @@ function ContactStep({ contact, setContact }: { contact: ContactInfo; setContact
           <select
             value={contact.preferred_contact}
             onChange={(e) => upd({ preferred_contact: e.target.value as any })}
-            className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm"
+            className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm"
           >
             <option value="either" className="bg-background">Either</option>
             <option value="email" className="bg-background">Email</option>
@@ -785,7 +785,7 @@ function ContactStep({ contact, setContact }: { contact: ContactInfo; setContact
           onChange={(e) => upd({ additional_notes: e.target.value })}
           rows={3}
           maxLength={1000}
-          className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm"
+          className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm"
         />
       </div>
     </div>
@@ -1009,7 +1009,7 @@ function Text({ label, name, values, onChange, placeholder, type = "text" }: any
         value={values[name] ?? ""}
         onChange={(e) => onChange({ [name]: e.target.value })}
         placeholder={placeholder}
-        className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm"
+        className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm"
       />
     </div>
   );
@@ -1024,7 +1024,7 @@ function TextCtl({ label, v, onChange, type = "text", placeholder, autoComplete 
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoComplete={autoComplete}
-        className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm"
+        className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm"
       />
     </div>
   );
@@ -1036,7 +1036,7 @@ function Select({ label, name, options, values, onChange }: any) {
       <select
         value={values[name] ?? ""}
         onChange={(e) => onChange({ [name]: e.target.value })}
-        className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm"
+        className="mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm"
       >
         <option value="" className="bg-background">— Select —</option>
         {options.map((o: string) => <option key={o} value={o} className="bg-background">{o}</option>)}

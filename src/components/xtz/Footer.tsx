@@ -34,7 +34,11 @@ export function Footer() {
             <img
               src={toreoLogo.url}
               alt="TOREO logo"
-              className="block w-auto object-contain"
+              width={612}
+              height={408}
+              loading="lazy"
+              decoding="async"
+              className="block w-auto max-w-full object-contain"
               style={{ height: "clamp(2.8rem, 9vw, 8rem)" }}
             />
             <p className="font-mono text-xs md:text-sm uppercase tracking-[0.55em] text-primary">
@@ -148,13 +152,13 @@ export function Footer() {
             <Button variant="ghost"
               onClick={toggle("GR")}
               className={`h-11 min-w-11 rounded-none px-3 transition ${lang === "GR" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-              aria-label="Greek"
+              aria-label="GR — Greek"
             >GR</Button>
             <span className="text-muted-foreground/40">|</span>
             <Button variant="ghost"
               onClick={toggle("EN")}
               className={`h-11 min-w-11 rounded-none px-3 transition ${lang === "EN" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-              aria-label="English"
+              aria-label="EN — English"
             >EN</Button>
           </div>
         </div>

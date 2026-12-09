@@ -9,6 +9,7 @@ import cadAsset from "@/assets/cad-workshop.png.asset.json";
 import printAsset from "@/assets/bambu-3d-printing.png.asset.json";
 import laserAsset from "@/assets/akj-laser-cutting.jpg.asset.json";
 import productAsset from "@/assets/design-prototype-photo.png.asset.json";
+import { photoProps } from "@/lib/photo";
 
 export const Route = createFileRoute("/company")({
   head: () => ({
@@ -170,6 +171,10 @@ function CompanyPage() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.querySelectorAll(".co-reveal").forEach((n) => n.classList.add("co-in"));
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -224,7 +229,7 @@ function CompanyPage() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src={heroLaser.url}
+            {...photoProps(heroLaser.url)}
             alt="TOREO manufacturing workshop"
             className="absolute inset-0 w-full h-full object-cover opacity-40"
           />
@@ -327,7 +332,7 @@ function CompanyPage() {
               <article key={i} className="co-reveal co-card group overflow-hidden">
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img
-                    src={s.img}
+                    {...photoProps(s.img, "(min-width: 768px) 50vw, 100vw")}
                     alt={s.t}
                     loading="lazy"
                     className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-[1400ms] ease-out"

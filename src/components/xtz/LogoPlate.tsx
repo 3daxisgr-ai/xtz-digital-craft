@@ -1,5 +1,14 @@
 import type { Client } from "./clients";
 
+const LOGO_DIMENSIONS: Record<string, { width: number; height: number }> = {
+  metlen: { width: 300, height: 96 },
+  hotemedia: { width: 246.06, height: 207.33 },
+  saridis: { width: 1839, height: 416 },
+  kartvolan: { width: 734, height: 276 },
+  thecutman: { width: 1464, height: 271 },
+  iegroup: { width: 860, height: 230 },
+};
+
 /**
  * Partner logo on a neutral white plate so original colours are preserved
  * (white-on-black logos use a dark plate instead).
@@ -38,6 +47,10 @@ export function LogoPlate({ client, className = "" }: { client: Client; classNam
         <img
           src={client.logo}
           alt={`${client.name} logo`}
+          width={LOGO_DIMENSIONS[client.id]?.width}
+          height={LOGO_DIMENSIONS[client.id]?.height}
+          loading="lazy"
+          decoding="async"
           draggable={false}
           className="relative h-full w-auto max-w-full object-contain"
         />

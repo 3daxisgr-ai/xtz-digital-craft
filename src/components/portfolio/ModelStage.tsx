@@ -222,8 +222,8 @@ export function ModelStage({
   // Transparent hero path: no realtime shadow maps, no post FX — the baked
   // contact shadow + studio env carry the look at a fraction of the cost.
   const realtimeShadows = !transparent && tier !== "low";
-  const postFx = !transparent;
-  const ssao = postFx && tier === "high";
+  const postFx = !transparent && tier === "high";
+  const ssao = postFx;
   return (
     <div ref={wrap} className="relative h-full w-full">
       <Canvas
@@ -340,12 +340,6 @@ export function ModelStage({
             color={SSAO_COLOR}
             blendFunction={BlendFunction.MULTIPLY}
           />
-          <Vignette offset={0.28} darkness={0.62} eskil={false} blendFunction={BlendFunction.NORMAL} />
-          <SMAA />
-        </EffectComposer>
-        )}
-        {postFx && !ssao && (
-        <EffectComposer multisampling={0}>
           <Vignette offset={0.28} darkness={0.62} eskil={false} blendFunction={BlendFunction.NORMAL} />
           <SMAA />
         </EffectComposer>

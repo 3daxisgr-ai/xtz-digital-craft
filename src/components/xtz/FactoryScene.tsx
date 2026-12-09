@@ -12,6 +12,7 @@ import bambuImg from "@/assets/bambu-3d-printing.png.asset.json";
 import pressBrakeImg from "@/assets/durmapress-stratza.webp.asset.json";
 import weldingImg from "@/assets/laser-welding.jpg.asset.json";
 import shearMachine from "@/assets/sheet-metal-shear-machine.jpg.asset.json";
+import { photoProps } from "@/lib/photo";
 
 type Area = {
   x: number;
@@ -209,13 +210,13 @@ export function FactoryScene() {
           {/* independent machine layers (transparent PNG cut-outs) */}
           {spots.flatMap((s) =>
             areasOf(s)
-              .filter((a) => Boolean(a.layer))
+              .filter((a): a is Area & { layer: string } => typeof a.layer === "string")
               .map((a, i) => {
                 const on = (hovered ?? active?.id) === s.id;
                 return (
                   <img
                     key={`${s.id}-layer-${i}`}
-                    src={a.layer}
+                    {...photoProps(a.layer)}
                     alt=""
                     aria-hidden
                     loading="lazy"
@@ -324,23 +325,21 @@ export function FactoryScene() {
             className="absolute inset-0 bg-black/80 backdrop-blur-md"
             onClick={() => setActive(null)}
           />
-          <div className="relative w-full max-w-4xl max-h-[88vh] overflow-y-auto border border-primary/25 bg-[#0d1220] animate-scale-in">
+          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-4xl overflow-y-auto overscroll-contain border border-primary/25 bg-[#0d1220] animate-scale-in">
             <button
               type="button"
               onClick={() => setActive(null)}
               aria-label={lang === "GR" ? "Κλείσιμο" : "Close"}
-              className="absolute right-4 top-4 z-10 border border-primary/30 bg-black/60 p-2 text-foreground/70 hover:text-primary hover:border-primary/60 transition-colors"
+              className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10 grid size-11 place-items-center border border-primary/30 bg-black/60 text-foreground/70 hover:text-primary hover:border-primary/60 transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
 
             <div className="aspect-[16/9] overflow-hidden bg-black">
               <img
-                src={active.image}
+                {...photoProps(active.image)}
                 alt={active.name}
                 loading="lazy"
-                width={1920}
-                height={1080}
                 className="h-full w-full object-cover"
               />
             </div>

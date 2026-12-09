@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import ctaBgAsset from "@/assets/cta-workshop.png.asset.json";
 const ctaBg = ctaBgAsset.url;
 import { useI18n } from "./i18n";
+import { photoProps } from "@/lib/photo";
 
 export function ProjectCTA() {
   const { t, lang } = useI18n();
@@ -11,6 +12,10 @@ export function ProjectCTA() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.querySelectorAll(".cta-reveal").forEach((child) => child.classList.add("cta-visible"));
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -39,7 +44,7 @@ export function ProjectCTA() {
       {/* Background image */}
       <div className="absolute inset-0">
         <img
-          src={ctaBg}
+          {...photoProps(ctaBg)}
           alt="Industrial manufacturing"
           className="h-full w-full object-cover"
           loading="lazy"
@@ -68,7 +73,7 @@ export function ProjectCTA() {
       </span>
 
       {/* Content */}
-      <div className="relative z-10 mx-auto flex min-h-[58vh] max-w-[1400px] flex-col items-center justify-center px-6 py-20 md:py-24 text-center md:px-12">
+      <div className="relative z-10 mx-auto flex min-h-[58svh] max-w-[1400px] flex-col items-center justify-center px-6 py-20 md:py-24 text-center md:px-12">
         <div className="cta-reveal">
           <span className="font-mono text-xs tracking-[0.4em] text-primary">
             {t("cta.kicker")}

@@ -12,9 +12,9 @@
 //
 // Everything after mount is driven by a shared clock object inside useFrame /
 // rAF. React never re-renders during playback.
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { dprFor, qualityTier } from "./perf";
+import { dprFor, qualityTier, useRenderActive } from "./perf";
 import { Environment, Lightformer, ContactShadows } from "@react-three/drei";
 import { EffectComposer, SMAA, Vignette } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
@@ -255,7 +255,7 @@ function FirstFrame({ onReady }: { onReady: () => void }) {
 /** Studio softbox rig built as an environment — no HDR download, instant. */
 function StudioEnvironment() {
   return (
-    <Environment resolution={512} frames={1} background={false}>
+    <Environment resolution={qualityTier() === "high" ? 512 : 256} frames={1} background={false}>
       <color attach="background" args={["#10151b"]} />
       {/* large soft key overhead */}
       <Lightformer form="rect" intensity={5} color="#ffffff" scale={[12, 7, 1]} position={[0, 7, 2]} rotation={[-Math.PI / 2, 0, 0]} />
@@ -273,6 +273,7 @@ function StudioEnvironment() {
 
 function Scene({ clock, onReady }: { clock: { t: number }; onReady: () => void }) {
   const parts = useMemo(buildParts, []);
+  const tier = useMemo(qualityTier, []);
   const { gl } = useThree();
   useEffect(() => {
     gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -290,7 +291,7 @@ function Scene({ clock, onReady }: { clock: { t: number }; onReady: () => void }
         intensity={1.5}
         color="#fff5e9"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[tier === "high" ? 1024 : 512, tier === "high" ? 1024 : 512]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-camera-near={2}
@@ -312,15 +313,17 @@ function Scene({ clock, onReady }: { clock: { t: number }; onReady: () => void }
       </Suspense>
 
       {/* one baked shadow pass instead of a per-frame render */}
-      <ContactShadows position={[0, -2.6, 0]} opacity={0.5} scale={30} blur={3.4} far={12} resolution={512} frames={1} />
+      <ContactShadows position={[0, -2.6, 0]} opacity={0.5} scale={30} blur={3.4} far={12} resolution={tier === "high" ? 512 : 256} frames={1} />
       <CameraRig clock={clock} />
       <FirstFrame onReady={onReady} />
 
-      {/* deliberately light: AA + vignette only, so the intro holds 60 fps */}
-      <EffectComposer multisampling={0}>
-        <Vignette offset={0.3} darkness={0.58} blendFunction={BlendFunction.NORMAL} />
-        <SMAA />
-      </EffectComposer>
+      {/* The CSS vignette remains on every tier; GPU post-processing is high-tier only. */}
+      {tier === "high" && (
+        <EffectComposer multisampling={0}>
+          <Vignette offset={0.3} darkness={0.58} blendFunction={BlendFunction.NORMAL} />
+          <SMAA />
+        </EffectComposer>
+      )}
     </>
   );
 }
@@ -350,9 +353,21 @@ export function PortfolioIntro({ onDone }: { onDone: () => void }) {
   const barRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<(() => void) | null>(null);
 
-  const reduced =
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  // Start with the same value on server and client, then read the media query
+  // after hydration. This avoids a reduced-motion SSR/client markup mismatch.
+  const [reduced, setReduced] = useState(false);
+  const active = useRenderActive(rootRef);
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const tier = useMemo(qualityTier, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     if (reduced) {
@@ -373,6 +388,11 @@ export function PortfolioIntro({ onDone }: { onDone: () => void }) {
     };
     const tick = () => {
       const now = performance.now();
+      if (!activeRef.current) {
+        last = now;
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(120, now - last);
       last = now;
       if (gpuReady || elapsed < HOLD) elapsed = Math.min(gpuReady ? Infinity : HOLD, elapsed + dt);
@@ -434,12 +454,12 @@ export function PortfolioIntro({ onDone }: { onDone: () => void }) {
       {/* Act II/III — the solid */}
       <div ref={stageRef} className="absolute inset-0" style={{ opacity: 0, willChange: "opacity" }}>
         <Canvas
-          shadows="soft"
-          dpr={dprFor(qualityTier(), [1, 1.6])}
-          frameloop="always"
+          shadows={tier === "low" ? false : "soft"}
+          dpr={dprFor(tier, [1, 1.6])}
+          frameloop={active ? "always" : "never"}
           camera={{ position: [0.4, 0.9, 10.6], fov: 34, near: 0.1, far: 200 }}
           gl={{
-            antialias: true,
+            antialias: tier !== "low",
             powerPreference: "high-performance",
             toneMapping: THREE.ACESFilmicToneMapping,
             outputColorSpace: THREE.SRGBColorSpace,
@@ -459,7 +479,7 @@ export function PortfolioIntro({ onDone }: { onDone: () => void }) {
         }}
       />
 
-      <div className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 text-center">
+      <div className="pointer-events-none absolute bottom-[calc(4rem+env(safe-area-inset-bottom))] left-1/2 w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 text-center">
         <div ref={labelRef} className="font-mono text-[10px] tracking-[0.42em] text-white/55">
           DRAFTING · CONSTRUCTION GEOMETRY
         </div>
@@ -475,7 +495,7 @@ export function PortfolioIntro({ onDone }: { onDone: () => void }) {
       <button
         type="button"
         onClick={() => doneRef.current()}
-        className="absolute bottom-6 right-6 font-mono text-[10px] tracking-[0.4em] text-white/40 transition-colors hover:text-white/80"
+        className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-[max(1.5rem,env(safe-area-inset-right))] min-h-11 min-w-11 font-mono text-[10px] tracking-[0.4em] text-white/40 transition-colors hover:text-white/80"
       >
         SKIP
       </button>

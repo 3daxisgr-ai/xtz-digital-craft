@@ -8,6 +8,7 @@ import bendingAsset from "@/assets/durmapress-stratza.webp.asset.json";
 import weldingAsset from "@/assets/laser-welding.jpg.asset.json";
 import designAsset from "@/assets/cad-design-sheet-metal.png.asset.json";
 import replacementAsset from "@/assets/3d-printed-replacement-part.png.asset.json";
+import { photoProps } from "@/lib/photo";
 
 
 export const Route = createFileRoute("/start")({
@@ -113,7 +114,7 @@ function StartPage() {
   const isGR = lang === "GR";
 
   return (
-    <main className="bg-black text-foreground min-h-screen">
+    <main className="bg-black text-foreground min-h-svh">
       <Navigation />
       <section className="relative min-h-screen w-full inox-surface py-32 overflow-hidden">
         <div
@@ -149,7 +150,7 @@ function StartPage() {
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-black">
                   <img
-                    src={c.image}
+                    {...photoProps(c.image, "(min-width: 768px) 33vw, 100vw")}
                     alt={c.imageAlt}
                     loading="lazy"
                     decoding="async"

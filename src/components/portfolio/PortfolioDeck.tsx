@@ -27,8 +27,9 @@ function Ctrl({ active, onClick, icon: Icon, label }: { active?: boolean; onClic
       type="button"
       onClick={onClick}
       title={label}
+      aria-label={label}
       aria-pressed={active}
-      className={`flex items-center gap-2 rounded-full border px-3 py-2 font-mono text-[9px] uppercase tracking-[0.18em] backdrop-blur transition-colors ${
+      className={`flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-3 py-2 font-mono text-[9px] uppercase tracking-[0.18em] backdrop-blur transition-colors ${
         active
           ? "border-[#5aa9ff]/60 bg-[#5aa9ff]/15 text-[#9cccff]"
           : "border-white/12 bg-white/[0.04] text-white/50 hover:border-white/30 hover:text-white/85"
@@ -166,7 +167,7 @@ export function PortfolioDeck({
   return (
     <div
       ref={shellRef}
-      className="relative h-[100svh] w-full overflow-hidden overscroll-none"
+      className="relative h-[100dvh] w-full overflow-hidden overscroll-none"
       style={{ backgroundColor: "#0B0F14" }}
       onTouchStart={(e) => {
         touchX.current = e.touches[0]?.clientX ?? null;
@@ -196,7 +197,7 @@ export function PortfolioDeck({
       {/* hero model */}
       <div className="absolute inset-0 flex items-center justify-center" style={{ perspective: 1400 }}>
         <motion.div
-            className="absolute h-[58vh] w-full max-w-[900px] sm:h-[72vh] lg:translate-x-[9%]"
+            className="absolute h-[58svh] w-full max-w-[900px] sm:h-[72svh] lg:translate-x-[9%]"
             initial={false}
             animate={modelCtl}
           >
@@ -228,12 +229,13 @@ export function PortfolioDeck({
         <AnimatePresence mode="sync" initial={false}>
           <motion.div
             key={`left-${project.slug}`}
-            className="pointer-events-auto absolute left-4 w-[min(92vw,360px)] sm:left-10 lg:left-14"
+            data-deck-scroll
+            className="pointer-events-auto absolute bottom-40 left-4 max-h-[58svh] w-[min(92vw,360px)] overflow-y-auto pr-1 sm:bottom-auto sm:left-10 sm:max-h-none sm:overflow-visible lg:left-14"
+            style={{ scrollbarWidth: "thin" }}
             initial={reduced ? { opacity: 0 } : { opacity: 0, x: dir * 70 }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, x: -dir * 70 }}
             transition={{ ...SOFT, delay: 0.05 }}
-            style={{ bottom: undefined }}
           >
             <div className="font-mono text-[10px] tracking-[0.34em] text-[#5aa9ff]">
               {project.fileKind} · {project.fileName}
@@ -299,7 +301,7 @@ export function PortfolioDeck({
             onClick={() => jump(i)}
             aria-label={`Go to ${p.title}`}
             aria-current={i === index}
-            className="group relative flex h-3 w-3 items-center justify-center"
+            className="group relative flex h-11 w-11 items-center justify-center"
           >
             <span
               className="block rounded-full transition-all duration-500"
@@ -315,7 +317,7 @@ export function PortfolioDeck({
       </div>
 
       {/* model controls */}
-      <div className="absolute bottom-24 left-1/2 z-20 flex -translate-x-1/2 gap-2">
+      <div className="absolute bottom-[calc(6rem+env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 gap-1 sm:gap-2">
         <Ctrl icon={spinning ? Pause : Play} label={spinning ? "Pause spin" : "Play spin"} active={spinning} onClick={() => setSpinning((v) => !v)} />
         <Ctrl icon={RotateCcw} label="Reset" onClick={() => setResetSignal((s) => s + 1)} />
         <Ctrl icon={Grid3x3} label="Wireframe" active={wireframe} onClick={() => setWireframe((v) => !v)} />
@@ -331,13 +333,13 @@ export function PortfolioDeck({
       </div>
 
       {/* progress */}
-      <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-4 pb-6 sm:px-10">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous project"
-            className="rounded-full border border-white/12 p-2 text-white/50 backdrop-blur transition-colors hover:text-white"
+            className="grid size-11 shrink-0 place-items-center rounded-full border border-white/12 text-white/50 backdrop-blur transition-colors hover:text-white"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -345,11 +347,11 @@ export function PortfolioDeck({
             type="button"
             onClick={() => go(1)}
             aria-label="Next project"
-            className="rounded-full border border-white/12 p-2 text-white/50 backdrop-blur transition-colors hover:text-white"
+            className="grid size-11 shrink-0 place-items-center rounded-full border border-white/12 text-white/50 backdrop-blur transition-colors hover:text-white"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-          <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/30">
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.28em] text-white/30 sm:inline">
             Scroll · drag · ← →
           </span>
         </div>

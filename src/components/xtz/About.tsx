@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import aboutBg from "@/assets/static-laser.png.asset.json";
 import type { CapabilitySlug } from "./Capabilities";
 import { useI18n } from "./i18n";
+import { photoUrl } from "@/lib/photo";
 
 
 
@@ -43,7 +44,7 @@ export function About() {
       className="relative w-full overflow-hidden py-20 md:py-28 bg-fixed-desktop"
       style={{
         backgroundColor: "#11182a",
-        backgroundImage: `url(${aboutBg.url})`,
+        backgroundImage: `url(${photoUrl(aboutBg.url)})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",

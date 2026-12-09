@@ -6,6 +6,7 @@ import { CLIENTS, type Client, type ClientProject } from "./clients";
 import { ProjectDetail, ProjectGrid } from "./PartnerProjects";
 import { LogoPlate } from "./LogoPlate";
 import { PartnerMarquee } from "./PartnerMarquee";
+import { photoProps } from "@/lib/photo";
 
 // Confirmed joint work only (see clients.ts) — never add claims that are not on record.
 const PROOF: { GR: string; EN: string; partner: string }[] = [
@@ -87,15 +88,16 @@ export function Collaborations() {
       </div>
 
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
-        <DialogContent className="max-w-5xl w-[100vw] sm:w-[95vw] h-[100svh] sm:h-auto sm:max-h-[90vh] overflow-y-auto p-0 gap-0 border-primary/20 [&>button:last-child]:hidden">
-          {active && project && (
+        <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-full max-w-5xl flex-col overflow-hidden sm:h-auto sm:max-h-[90dvh] sm:w-[95vw] p-0 gap-0 border-primary/20 [&>button:last-child]:hidden">
+          <DialogClose className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-20 grid size-11 place-items-center rounded-full bg-background/80 text-foreground hover:bg-background">
+            <X className="h-5 w-5" />
+            <span className="sr-only">{L === "GR" ? "Κλείσιμο" : "Close"}</span>
+          </DialogClose>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            {active && project && (
             <div className="relative">
               <DialogTitle className="sr-only">{project.title[L]}</DialogTitle>
               <DialogDescription className="sr-only">{project.description[L]}</DialogDescription>
-              <DialogClose className="absolute right-4 top-4 z-10 rounded-full bg-background/80 p-2 text-foreground hover:bg-background">
-                <X className="h-5 w-5" />
-                <span className="sr-only">{L === "GR" ? "Κλείσιμο" : "Close"}</span>
-              </DialogClose>
               <ProjectDetail
                 project={project}
                 partnerName={active.name}
@@ -104,24 +106,20 @@ export function Collaborations() {
               />
             </div>
           )}
-          {active && !project && (
-            <article>
+            {active && !project && (
+              <article>
               <div className="relative aspect-[16/9] bg-muted">
                 {active.image && active.imageFit === "contain" ? (
                   <div className="flex h-full items-center justify-center bg-white p-8 md:p-12">
-                    <img src={active.image} alt={active.imageAlt?.[L] ?? active.name} className="max-h-full max-w-full object-contain" />
+                    <img {...photoProps(active.image, "95vw")} width={active.imageFit === "contain" ? 860 : undefined} height={active.imageFit === "contain" ? 230 : undefined} alt={active.imageAlt?.[L] ?? active.name} className="max-h-full max-w-full object-contain" />
                   </div>
                 ) : active.image ? (
-                  <img src={active.image} alt={active.imageAlt?.[L] ?? `${active.name} — TOREO collaboration`} className="h-full w-full object-cover" />
+                  <img {...photoProps(active.image, "95vw")} alt={active.imageAlt?.[L] ?? `${active.name} — TOREO collaboration`} className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center"><LogoPlate client={active} className="h-24" /></div>
                 )}
                 {active.imageFit !== "contain" && <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />}
                 <span className={`absolute right-4 bottom-3 font-mono text-[10px] ${active.imageFit === "contain" ? "text-neutral-500" : "text-foreground/50"}`}>{active.imageCredit}</span>
-                <DialogClose className="absolute right-4 top-4 rounded-full bg-background/80 p-2 text-foreground hover:bg-background">
-                  <X className="h-5 w-5" />
-                  <span className="sr-only">{L === "GR" ? "Κλείσιμο" : "Close"}</span>
-                </DialogClose>
               </div>
               <div className="p-6 md:p-10 space-y-8">
                 <div className="flex flex-wrap items-center gap-6">
@@ -171,6 +169,7 @@ export function Collaborations() {
               </div>
             </article>
           )}
+          </div>
         </DialogContent>
       </Dialog>
     </section>

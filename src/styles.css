@@ -72,15 +72,18 @@
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { background: #0a0c11; }
+  html { background: #0a0c11; overflow-x: hidden; overflow-x: clip; }
   body {
     background-color: #0a0c11;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overflow-x: clip;
   }
+  img, video, canvas { max-width: 100%; }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.03em; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
   ::selection { background: oklch(0.72 0.18 245 / 0.4); color: #fff; }
 }
 
@@ -232,8 +235,18 @@
 /* Keep the same image without repainting a fixed full-screen layer on scroll. */
 .bg-fixed-desktop { background-attachment: scroll; }
 
-/* Global mobile safety net — prevent any element from forcing horizontal overflow */
-@media (max-width: 640px) {
-  h1, h2, h3, h4, p, span, a, li { overflow-wrap: anywhere; word-break: normal; }
+/* Wrap long technical strings and Greek headings without forcing horizontal scrolling. */
+@media (max-width: 768px) {
+  h1, h2, h3, h4, p, span, a, li, dt, dd { overflow-wrap: anywhere; word-break: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 

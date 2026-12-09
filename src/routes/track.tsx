@@ -106,7 +106,7 @@ function TrackPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070708] text-white">
+    <div className="min-h-svh bg-[#070708] text-white">
       <header className="border-b border-white/10 px-4 md:px-8 py-4">
         <Link to="/" className="font-mono text-[10px] tracking-[0.3em] text-white/60 hover:text-white uppercase">
           ← TOREO
@@ -131,7 +131,7 @@ function TrackPage() {
             onChange={(e) => setOrderCode(e.target.value)}
             placeholder="TR-2026-0001"
             aria-label="Order number"
-            className="min-w-0 bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-sm placeholder:text-white/30 focus:border-white/40 outline-none font-mono uppercase"
+            className="min-w-0 bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-base md:text-sm placeholder:text-white/30 focus:border-white/40 outline-none font-mono uppercase"
           />
           <input
             required
@@ -140,12 +140,12 @@ function TrackPage() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Your email"
             aria-label="Email address"
-            className="min-w-0 bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-sm placeholder:text-white/30 focus:border-white/40 outline-none"
+            className="min-w-0 bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-base md:text-sm placeholder:text-white/30 focus:border-white/40 outline-none"
           />
           <button
             type="submit"
             disabled={loading}
-            className="shrink-0 bg-white text-black hover:bg-white/90 rounded-md px-6 py-2.5 text-sm font-semibold disabled:opacity-50"
+            className="min-h-11 shrink-0 bg-white text-black hover:bg-white/90 rounded-md px-6 py-2.5 text-sm font-semibold disabled:opacity-50"
           >
             {loading ? "Checking…" : "Track"}
           </button>
@@ -474,7 +474,7 @@ function ChangeRequestForm({
         <select
           value={type}
           onChange={(e) => setType(e.target.value as any)}
-          className="mt-1 w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-sm outline-none focus:border-white/40"
+          className="mt-1 w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-base md:text-sm outline-none focus:border-white/40"
         >
           {REQUEST_TYPES.map((t) => (
             <option key={t.value} value={t.value} className="bg-[#070708]">
@@ -491,7 +491,7 @@ function ChangeRequestForm({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Describe the change you need…"
-          className="mt-1 w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-sm placeholder:text-white/30 outline-none focus:border-white/40"
+          className="mt-1 w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-base md:text-sm placeholder:text-white/30 outline-none focus:border-white/40"
         />
       </div>
       <div>
@@ -583,7 +583,7 @@ function Communication({
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Write a message about this order…"
-          className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-sm placeholder:text-white/30 outline-none focus:border-white/40"
+          className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-base md:text-sm placeholder:text-white/30 outline-none focus:border-white/40"
         />
         {err && <div className="text-xs text-red-300">{err}</div>}
         {sent && <div className="text-xs text-emerald-300">Message sent — our team will reply by email.</div>}

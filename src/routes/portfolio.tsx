@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Navigation } from "@/components/xtz/Navigation";
-import { PortfolioIntro } from "@/components/portfolio/PortfolioIntro";
 import { PortfolioDeck } from "@/components/portfolio/PortfolioDeck";
 import { ProjectViewerHost } from "@/components/portfolio/ProjectViewer";
 import { PROJECTS, type Project } from "@/components/portfolio/projects";
+
+const PortfolioIntro = lazy(() =>
+  import("@/components/portfolio/PortfolioIntro").then((m) => ({ default: m.PortfolioIntro })),
+);
 
 
 export const Route = createFileRoute("/portfolio")({
@@ -42,8 +45,12 @@ function PortfolioPage() {
   );
 
   return (
-    <div className="relative h-[100svh] overflow-hidden" style={{ backgroundColor: "#0B0F14" }}>
-      {!introDone && <PortfolioIntro onDone={() => setIntroDone(true)} />}
+    <div className="relative h-[100dvh] overflow-hidden" style={{ backgroundColor: "#0B0F14" }}>
+      {!introDone && (
+        <Suspense fallback={null}>
+          <PortfolioIntro onDone={() => setIntroDone(true)} />
+        </Suspense>
+      )}
 
       <div className="absolute inset-x-0 top-0 z-40">
         <Navigation />

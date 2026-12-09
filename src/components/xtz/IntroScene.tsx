@@ -5,6 +5,7 @@ import toreoLogo from "@/assets/toreo-white-logo.png.asset.json";
 import heroLaser from "@/assets/hero-laser.jpg.asset.json";
 import { useI18n } from "./i18n";
 import { HERO_START_KEY, hasConsent } from "@/lib/consent";
+import { photoUrl } from "@/lib/photo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,17 +42,21 @@ export function IntroScene() {
     return () => v.removeEventListener("loadedmetadata", seekRandom);
   }, []);
 
-  // Only decode/play video while visible; leave the poster for reduced motion.
+  // Only decode/play video while visible. Phones, data-saver and reduced-motion
+  // visitors keep the lightweight poster and never download the video.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobile = window.matchMedia("(max-width: 768px)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; addEventListener?: (type: string, fn: () => void) => void; removeEventListener?: (type: string, fn: () => void) => void } }).connection;
     let inView = true;
     const tryPlay = () => {
-      if (!inView || document.hidden || motion.matches) {
+      if (!inView || document.hidden || motion.matches || mobile.matches || connection?.saveData) {
         v.pause();
         return;
       }
+      if (v.preload === "none") v.preload = "metadata";
       const p = v.play();
       if (p && typeof p.catch === "function") p.catch(() => {});
     };
@@ -61,7 +66,7 @@ export function IntroScene() {
     };
     const onPause = () => {
       // Re-resume if it was paused by the OS while still on screen
-      if (inView && !document.hidden && !motion.matches) tryPlay();
+      if (inView && !document.hidden && !motion.matches && !mobile.matches && !connection?.saveData) tryPlay();
     };
     const io = new IntersectionObserver(
       (entries) => {
@@ -75,6 +80,8 @@ export function IntroScene() {
     io.observe(v);
     document.addEventListener("visibilitychange", onVisibility);
     motion.addEventListener("change", tryPlay);
+    mobile.addEventListener("change", tryPlay);
+    connection?.addEventListener?.("change", tryPlay);
     v.addEventListener("pause", onPause);
     v.addEventListener("stalled", tryPlay);
     v.addEventListener("suspend", tryPlay);
@@ -84,6 +91,8 @@ export function IntroScene() {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       motion.removeEventListener("change", tryPlay);
+      mobile.removeEventListener("change", tryPlay);
+      connection?.removeEventListener?.("change", tryPlay);
       v.removeEventListener("pause", onPause);
       v.removeEventListener("stalled", tryPlay);
       v.removeEventListener("suspend", tryPlay);
@@ -141,7 +150,7 @@ export function IntroScene() {
   }, []);
 
   return (
-    <section id="intro" ref={root} className="relative h-screen w-full overflow-hidden bg-black">
+    <section id="intro" ref={root} className="relative h-svh w-full overflow-hidden bg-black">
       {/* Ambient blue */}
       <div
         className="ambient-blue absolute inset-0 opacity-0 pointer-events-none"
@@ -155,14 +164,14 @@ export function IntroScene() {
         <video
           ref={videoRef}
           src="https://pub-59713968bf3c42aa83f00d4b01b6f1f5.r2.dev/video.mp4"
-          poster={heroLaser.url}
+          poster={photoUrl(heroLaser.url)}
           muted
           loop
           playsInline
           {...({ "webkit-playsinline": "true" } as Record<string, string>)}
           disablePictureInPicture
           disableRemotePlayback
-          preload="metadata"
+          preload="none"
           controls={false}
           className="h-full w-full object-cover"
           style={{ width: "100%", height: "100%" }}
@@ -180,13 +189,13 @@ export function IntroScene() {
             src={toreoLogo.url}
             alt="TOREO — Precision Fabrication and Manufacturing"
             aria-hidden="true"
-            width={1024}
-            height={256}
+            width={612}
+            height={408}
             fetchPriority="high"
             decoding="async"
-            className="block w-auto object-contain"
+            className="block w-auto max-w-full object-contain"
             style={{
-              height: "clamp(6rem, 22vw, 22rem)",
+              height: "clamp(4rem, 22vw, 22rem)",
               filter:
                 "drop-shadow(0 0 24px oklch(0.65 0.22 245 / 0.45)) drop-shadow(0 0 60px oklch(0.55 0.22 245 / 0.25))",
             }}
@@ -196,7 +205,7 @@ export function IntroScene() {
         {/* Glassmorphism CTA */}
         <a
           href="/start"
-          className="hero-cta group relative mt-8 inline-flex items-center gap-3 px-9 py-4 rounded-full border border-white/30 bg-white/[0.06] backdrop-blur-xl font-mono text-[12px] uppercase tracking-[0.45em] text-white transition-all duration-500 hover:bg-white/[0.14] hover:border-white/60 hover:scale-[1.03]"
+          className="hero-cta group relative mt-6 inline-flex max-w-full items-center justify-center gap-3 rounded-full border border-white/30 bg-white/[0.06] px-5 py-4 text-center font-mono text-[10px] leading-relaxed uppercase tracking-[0.18em] text-white backdrop-blur-xl transition-all duration-500 hover:bg-white/[0.14] hover:border-white/60 hover:scale-[1.03] sm:mt-8 sm:px-9 sm:text-[12px] sm:tracking-[0.45em]"
           style={{
             boxShadow:
               "0 0 0 1px rgba(255,255,255,0.05) inset, 0 8px 32px -8px rgba(5,172,255,0.35), 0 0 60px -20px rgba(5,172,255,0.5)",
@@ -213,7 +222,7 @@ export function IntroScene() {
           <span className="relative transition-transform duration-300 group-hover:translate-x-1">→</span>
         </a>
 
-        <p className="intro-xyz mt-6 font-mono text-[17px] uppercase tracking-[0.55em] text-primary/80">
+        <p className="intro-xyz mt-6 max-w-full px-2 font-mono text-[11px] leading-relaxed uppercase tracking-[0.2em] text-primary/80 sm:text-[17px] sm:tracking-[0.55em]">
           {t("intro.xyz")}
         </p>
       </div>
@@ -227,7 +236,7 @@ export function IntroScene() {
       />
 
       {/* Scroll indicator */}
-      <div className="scroll-hint absolute bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3 opacity-0">
+      <div className="scroll-hint absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3 opacity-0">
         <span className="font-mono text-[14px] uppercase tracking-[0.4em] text-muted-foreground">
           {t("intro.scroll")}
         </span>

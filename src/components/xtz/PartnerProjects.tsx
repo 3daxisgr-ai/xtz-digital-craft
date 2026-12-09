@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Images } from "lucide-react";
 import type { ClientProject } from "./clients";
+import { photoProps } from "@/lib/photo";
 
 type Lang = "EN" | "GR";
 
@@ -44,7 +45,7 @@ export function ProjectGrid({
               >
                 {cover && (
                   <img
-                    src={cover.src}
+                    {...photoProps(cover.src, "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw")}
                     alt={cover.alt[L]}
                     loading="lazy"
                     decoding="async"
@@ -109,7 +110,7 @@ export function ProjectDetail({
             {photo && (
               <img
                 key={photo.src}
-                src={photo.src}
+                {...photoProps(photo.src, "(min-width: 1024px) 55vw, 100vw")}
                 alt={photo.alt[L]}
                 className="absolute inset-0 h-full w-full animate-in fade-in duration-500 object-contain motion-reduce:animate-none"
               />
@@ -180,7 +181,7 @@ export function ProjectDetail({
                       k === i ? "border-primary opacity-100" : "border-border/40 opacity-50 hover:opacity-90"
                     }`}
                   >
-                    <img src={ph.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    <img {...photoProps(ph.src, "20vw")} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   </button>
                 </li>
               ))}

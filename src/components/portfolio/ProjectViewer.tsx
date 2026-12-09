@@ -18,8 +18,9 @@ function Toggle({
       type="button"
       onClick={onClick}
       title={label}
+      aria-label={label}
       aria-pressed={active}
-      className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
+      className={`flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
         active
           ? "border-[#5aa9ff]/60 bg-[#5aa9ff]/15 text-[#9cccff]"
           : "border-white/10 bg-white/[0.03] text-white/50 hover:border-white/25 hover:text-white/80"
@@ -71,7 +72,7 @@ export function ProjectViewer({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] overflow-y-auto"
+      className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -83,26 +84,26 @@ export function ProjectViewer({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
         transition={{ type: "spring", stiffness: 180, damping: 24 }}
-        className="mx-auto min-h-full w-full max-w-[1500px] px-3 py-4 sm:px-6 sm:py-8"
+        className="mx-auto min-h-full w-full max-w-[1500px] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-8"
       >
         <div className="overflow-hidden rounded-2xl border border-white/10" style={{ background: "linear-gradient(165deg,rgba(16,22,30,0.96),rgba(11,15,20,0.98))" }}>
           {/* header */}
-          <div className="flex items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
+          <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/8 bg-[#0B0F14]/95 px-4 py-3 backdrop-blur">
             <div className="min-w-0">
               <div className="font-mono text-[10px] tracking-[0.24em] text-[#5aa9ff]">{project.fileKind} · {project.fileName}</div>
               <h2 className="truncate font-display text-lg text-white sm:text-2xl">{project.title}</h2>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              <button type="button" onClick={onPrev} className="rounded-lg border border-white/10 p-2 text-white/60 hover:text-white" aria-label="Previous project"><ChevronLeft className="h-4 w-4" /></button>
-              <button type="button" onClick={onNext} className="rounded-lg border border-white/10 p-2 text-white/60 hover:text-white" aria-label="Next project"><ChevronRight className="h-4 w-4" /></button>
-              <button type="button" onClick={onClose} className="rounded-lg border border-white/10 p-2 text-white/60 hover:text-white" aria-label="Close viewer"><X className="h-4 w-4" /></button>
+              <button type="button" onClick={onPrev} className="grid size-11 place-items-center rounded-lg border border-white/10 text-white/60 hover:text-white" aria-label="Previous project"><ChevronLeft className="h-4 w-4" /></button>
+              <button type="button" onClick={onNext} className="grid size-11 place-items-center rounded-lg border border-white/10 text-white/60 hover:text-white" aria-label="Next project"><ChevronRight className="h-4 w-4" /></button>
+              <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-lg border border-white/10 text-white/60 hover:text-white" aria-label="Close viewer"><X className="h-4 w-4" /></button>
             </div>
           </div>
 
           <div className="grid gap-0 lg:grid-cols-[1.35fr_1fr]">
             {/* left: 3D */}
             <div className="border-white/8 lg:border-r">
-              <div className="relative h-[46vh] min-h-[320px] lg:h-[62vh]">
+              <div className="relative h-[46svh] min-h-[280px] lg:h-[62svh]">
                 {mounted ? (
                   <Suspense fallback={<div className="flex h-full items-center justify-center font-mono text-[10px] tracking-[0.3em] text-white/30">LOADING MODEL…</div>}>
                     <ModelStage

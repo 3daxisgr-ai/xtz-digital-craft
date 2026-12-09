@@ -55,7 +55,7 @@ function PortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070708] text-white">
+    <div className="min-h-svh bg-[#070708] text-white">
       <header className="border-b border-white/10 px-4 md:px-8 py-4 flex items-center justify-between sticky top-0 bg-[#070708]/90 backdrop-blur z-10">
         <Link to="/" className="font-mono text-[10px] tracking-[0.3em] text-white/60 hover:text-white uppercase">
           ← TOREO

@@ -4,6 +4,7 @@ import cadAsset from "@/assets/cad-workshop.png.asset.json";
 import printAsset from "@/assets/bambu-3d-printing.png.asset.json";
 import laserAsset from "@/assets/akj-laser-cutting.jpg.asset.json";
 import productAsset from "@/assets/design-prototype-photo.png.asset.json";
+import { photoProps } from "@/lib/photo";
 
 const en = {
   eyebrow: "Why TOREO",
@@ -87,6 +88,10 @@ export function WhyToreo() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.querySelectorAll(".wt-reveal").forEach((n) => n.classList.add("wt-in"));
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -234,7 +239,7 @@ export function WhyToreo() {
                     <div className="relative wt-card rounded-2xl p-3 wt-img-frame">
                       <div className="relative overflow-hidden rounded-xl aspect-[5/4]">
                         <img
-                          src={b.img}
+                          {...photoProps(b.img, "(min-width: 1024px) 50vw, 100vw")}
                           alt={b.cap}
                           loading="lazy"
                           className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1400ms] ease-out hover:scale-[1.04]"

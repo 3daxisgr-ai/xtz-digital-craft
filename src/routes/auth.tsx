@@ -80,7 +80,7 @@ function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070708] text-white flex items-center justify-center px-4 py-16">
+    <div className="min-h-svh bg-[#070708] text-white flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">
         <Link
           to="/"
@@ -101,7 +101,7 @@ function AuthPage() {
           <button
             type="button"
             onClick={handleGoogle}
-            className="mt-6 w-full border border-white/15 hover:border-white/40 bg-white/5 hover:bg-white/10 rounded-md py-2.5 text-sm font-medium transition"
+            className="mt-6 min-h-11 w-full border border-white/15 hover:border-white/40 bg-white/5 hover:bg-white/10 rounded-md py-2.5 text-sm font-medium transition"
           >
             Continue with Google
           </button>
@@ -118,7 +118,7 @@ function AuthPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Full name"
-                className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-sm placeholder:text-white/30 focus:border-white/40 outline-none"
+                className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-base md:text-sm placeholder:text-white/30 focus:border-white/40 outline-none"
               />
             )}
             <input
@@ -127,7 +127,7 @@ function AuthPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email"
-              className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-sm placeholder:text-white/30 focus:border-white/40 outline-none"
+              className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-base md:text-sm placeholder:text-white/30 focus:border-white/40 outline-none"
             />
             <input
               type="password"
@@ -136,7 +136,7 @@ function AuthPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password (min 8 chars)"
-              className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-sm placeholder:text-white/30 focus:border-white/40 outline-none"
+              className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2.5 text-base md:text-sm placeholder:text-white/30 focus:border-white/40 outline-none"
             />
             {error && (
               <div className="text-xs text-red-400 border border-red-500/30 bg-red-500/10 rounded px-3 py-2">

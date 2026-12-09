@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "./i18n";
 import type { CapabilitySlug } from "./Capabilities";
+import { photoProps } from "@/lib/photo";
 
 type Slide = {
   img: string;
@@ -67,11 +68,7 @@ export function PortfolioReel() {
     const ro = new ResizeObserver(recalc);
     ro.observe(track);
     cardRefs.current.forEach((c) => c && ro.observe(c));
-    window.addEventListener("resize", recalc);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", recalc);
-    };
+    return () => ro.disconnect();
   }, [slides.length]);
 
   // Track active index + start/end state
@@ -95,9 +92,20 @@ export function PortfolioReel() {
       setAtStart(track.scrollLeft <= 2);
       setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 2);
     };
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
     update();
-    track.addEventListener("scroll", update, { passive: true });
-    return () => track.removeEventListener("scroll", update);
+    track.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      track.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [slides.length, padInline]);
 
   const goTo = useCallback((i: number) => {
@@ -106,7 +114,7 @@ export function PortfolioReel() {
     if (!card || !track) return;
     const target =
       card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
-    track.scrollTo({ left: target, behavior: "smooth" });
+    track.scrollTo({ left: target, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, []);
 
   // Wheel -> horizontal (only when meaningful, else let page scroll)
@@ -198,7 +206,7 @@ export function PortfolioReel() {
     <section
       id="capabilities"
       ref={sectionRef}
-      className="relative w-full bg-[#0c1426] min-h-screen flex items-center overflow-hidden py-24 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-24 before:pointer-events-none before:bg-[linear-gradient(180deg,#0c1426_0%,transparent_100%)] after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-24 after:pointer-events-none after:bg-[linear-gradient(180deg,transparent_0%,#101a30_100%)]"
+      className="relative w-full bg-[#0c1426] min-h-svh flex items-center overflow-hidden py-24 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-24 before:pointer-events-none before:bg-[linear-gradient(180deg,#0c1426_0%,transparent_100%)] after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-24 after:pointer-events-none after:bg-[linear-gradient(180deg,transparent_0%,#101a30_100%)]"
     >
       <div
         aria-hidden
@@ -282,7 +290,6 @@ export function PortfolioReel() {
                       goTo(i);
                     }
                   }}
-                  aria-label={`Open ${s.title}`}
                   className={`group relative shrink-0 cursor-pointer transition-transform duration-500 ease-out will-change-transform
                     w-[78vw] sm:w-[55vw] md:w-[40vw] lg:w-[28vw] xl:w-[24vw]
                     aspect-[3/4]
@@ -300,7 +307,7 @@ export function PortfolioReel() {
                   />
                   <div className="relative h-full w-full overflow-hidden bg-black">
                     <img
-                      src={s.img}
+                      {...photoProps(s.img, "(min-width: 1280px) 24vw, (min-width: 1024px) 28vw, (min-width: 768px) 40vw, 78vw")}
                       alt={s.alt}
                       loading="lazy"
                       decoding="async"
@@ -314,7 +321,7 @@ export function PortfolioReel() {
                     {isActive && (
                       <div
                         aria-hidden
-                        className="absolute left-0 right-0 h-px bg-[#05acff] shadow-[0_0_18px_#05acff]"
+                        className="absolute left-0 right-0 top-[10%] h-px bg-[#05acff] shadow-[0_0_18px_#05acff]"
                         style={{ animation: "cap-scan 4s ease-in-out infinite" }}
                       />
                     )}
@@ -374,12 +381,17 @@ export function PortfolioReel() {
                 key={s.index}
                 onClick={() => goTo(i)}
                 aria-label={`Go to ${s.title}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === active
-                    ? "w-8 bg-[#05acff] shadow-[0_0_10px_#05acff]"
-                    : "w-2 bg-white/25 hover:bg-white/50"
-                }`}
-              />
+                className="group relative grid size-11 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span
+                  aria-hidden
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    i === active
+                      ? "w-8 bg-[#05acff] shadow-[0_0_10px_#05acff]"
+                      : "w-2 bg-white/25 group-hover:bg-white/50"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>
@@ -387,11 +399,11 @@ export function PortfolioReel() {
 
       <style>{`
         @keyframes cap-scan {
-          0%   { top: 10%; opacity: 0; }
+          0%   { transform: translateY(0); opacity: 0; }
           15%  { opacity: 0.8; }
-          50%  { top: 90%; opacity: 0.8; }
+          50%  { transform: translateY(70svh); opacity: 0.8; }
           65%  { opacity: 0; }
-          100% { top: 90%; opacity: 0; }
+          100% { transform: translateY(70svh); opacity: 0; }
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

@@ -194,7 +194,7 @@ export function InquiryForm() {
             <Input name="name" label={t("f.name")} required />
             <Input name="surname" label={t("f.surname")} required />
             <Input name="email" label={t("f.email")} type="email" required />
-            <Input name="phone" label={t("f.phone")} required />
+            <Input name="phone" label={t("f.phone")} type="tel" required />
             <Input name="company" label={t("f.company")} />
             <FileInput name="file" label={t("f.upload")} onFileChange={(f) => { fileRef.current = f; }} />
 
@@ -227,7 +227,7 @@ export function InquiryForm() {
                 placeholder={t("f.desc.ph")}
                 rows={6}
                 maxLength={2000}
-                className="mt-3 w-full bg-transparent border border-border focus:border-primary outline-none px-4 py-3 font-sans text-sm resize-y transition-colors"
+                className="mt-3 w-full bg-transparent border border-border focus:border-primary outline-none px-4 py-3 font-sans text-base md:text-sm resize-y transition-colors"
               />
             </div>
 

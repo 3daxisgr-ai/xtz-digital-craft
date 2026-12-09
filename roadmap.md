@@ -17,3 +17,6 @@
 - [x] Order authenticity + order↔customer name/email check (genuine / inquiry / not an order / review) with reasons; strong mislinks only, logged
 - [x] Dashboard: separate customers vs prospects/suppliers/automated; queues for suspected non-order, wrong association, duplicates, uncertain customers
 - [x] Partners: add THE CUTMAN (logo from shop sign, card with three-shelves description), verify strip + card
+- [ ] Whole-site performance/responsiveness: baseline every public route at required widths; record overflow, console errors and home screenshots
+- [ ] Fix only confirmed layout, media-loading, animation and accessibility issues without changing content, routes, SEO, consent, forms or business logic
+- [ ] Re-run route/browser matrix, dialogs/navigation/3D checks, typecheck and production build; report before/after and any unresolved decisions; do not publish

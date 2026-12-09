@@ -8,6 +8,7 @@ import laserWorkshop from "@/assets/fiber-laser-workshop.jpg.asset.json";
 import pressBrake from "@/assets/durmapress-stratza.webp.asset.json";
 import shear from "@/assets/sheet-shear.jpg.asset.json";
 import welding from "@/assets/laser-welding.jpg.asset.json";
+import { photoProps } from "@/lib/photo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -294,11 +295,9 @@ export function Equipment() {
               >
                 <div className="aspect-[16/10] overflow-hidden bg-black">
                   <img
-                    src={it.image}
+                    {...photoProps(it.image, "(min-width: 768px) 58vw, 100vw")}
                     alt={it.alt}
                     loading="lazy"
-                    width={1920}
-                    height={1200}
                     className="w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
                   />
                 </div>

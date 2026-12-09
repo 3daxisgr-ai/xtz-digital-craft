@@ -8,7 +8,7 @@ export const MATERIAL_ESTIMATE_DISCLAIMER =
 
 type Opt = { code: string; label: string; thickness_mm: number | null; finish: string | null };
 
-const field = "mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-sm rounded-sm";
+const field = "mt-2 w-full bg-transparent border border-border focus:border-primary outline-none px-3 py-2 text-base md:text-sm rounded-sm";
 const lbl = "font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground";
 
 export function MaterialEstimateInputs({ values, onChange }: { values: Record<string, any>; onChange: (p: Record<string, any>) => void }) {

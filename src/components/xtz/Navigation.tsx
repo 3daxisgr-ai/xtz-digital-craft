@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { gsap } from "gsap";
 import { Menu, X } from "lucide-react";
 import { useI18n, type Lang } from "./i18n";
 import toreoLogo from "@/assets/toreo-logo.png.asset.json";
@@ -23,10 +22,20 @@ export function Navigation() {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 50);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   // Lock body scroll when mobile menu is open
@@ -39,24 +48,31 @@ export function Navigation() {
   }, [menuOpen]);
 
   useEffect(() => {
+    let animations: Animation[] = [];
     const reveal = () => {
-      const ctx = gsap.context(() => {
-        gsap.to(".nav-brand", { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" });
-        gsap.to(".nav-item", {
-          opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.06, delay: 0.15,
+      if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const groups: [string, number, number][] = [
+        [".nav-brand", 0, 600],
+        [".nav-item", 150, 500],
+        [".nav-lang", 700, 500],
+        [".nav-cta", 850, 500],
+        [".nav-burger", 700, 500],
+      ];
+      groups.forEach(([selector, delay, duration]) => {
+        root.current?.querySelectorAll<HTMLElement>(selector).forEach((el, i) => {
+          animations.push(el.animate(
+            [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)" }],
+            { duration, delay: delay + (selector === ".nav-item" ? i * 60 : 0), easing: "cubic-bezier(.16,1,.3,1)", fill: "both" },
+          ));
         });
-        gsap.to(".nav-lang", { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", delay: 0.7 });
-        gsap.to(".nav-cta", { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", delay: 0.85 });
-        gsap.to(".nav-burger", { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", delay: 0.7 });
-      }, root);
-      return () => ctx.revert();
+      });
     };
-    if (typeof window !== "undefined" && window.location.pathname !== "/") {
-      reveal();
-      return;
-    }
-    window.addEventListener("intro:ready", reveal as EventListener, { once: true });
-    return () => window.removeEventListener("intro:ready", reveal as EventListener);
+    if (window.location.pathname !== "/") reveal();
+    else window.addEventListener("intro:ready", reveal, { once: true });
+    return () => {
+      window.removeEventListener("intro:ready", reveal);
+      animations.forEach((a) => a.cancel());
+    };
   }, []);
 
   const toggle = (l: Lang) => () => setLang(l);
@@ -70,7 +86,8 @@ export function Navigation() {
           scrolled || menuOpen ? "glass-panel py-3" : "py-4 md:py-6 bg-transparent"
         }`}
       >
-        <nav className="mx-auto flex max-w-[1600px] items-center justify-between px-4 sm:px-6 md:px-12 gap-3 sm:gap-6">
+          <div className="pt-[env(safe-area-inset-top)]">
+          <nav className="mx-auto flex max-w-[1600px] items-center justify-between px-4 sm:px-6 md:px-12 gap-3 sm:gap-6">
           <Link
             to="/"
             onClick={closeMenu}
@@ -82,8 +99,8 @@ export function Navigation() {
                 src={toreoLogo.url}
                 alt="TOREO logo"
                 className="relative h-full w-full object-contain"
-                width={112}
-                height={48}
+                width={612}
+                height={408}
               />
             </span>
           </Link>
@@ -109,13 +126,13 @@ export function Navigation() {
               <Button variant="ghost"
                 onClick={toggle("GR")}
                 className={`h-11 min-w-11 rounded-none px-2 transition ${lang === "GR" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                aria-label="Greek"
+                aria-label="GR — Greek"
               >GR</Button>
               <span className="text-muted-foreground/40">|</span>
               <Button variant="ghost"
                 onClick={toggle("EN")}
                 className={`h-11 min-w-11 rounded-none px-2 transition ${lang === "EN" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                aria-label="English"
+                aria-label="EN — English"
               >EN</Button>
             </div>
             <Link
@@ -135,6 +152,7 @@ export function Navigation() {
             </Button>
           </div>
         </nav>
+          </div>
       </header>
 
       {/* Mobile fullscreen menu */}
@@ -151,7 +169,7 @@ export function Navigation() {
         aria-hidden={!menuOpen}
         inert={!menuOpen}
       >
-        <div className="flex h-full w-full flex-col overflow-y-auto pt-24 pb-10 px-6 sm:px-10">
+        <div className="flex h-[100dvh] w-full flex-col overflow-y-auto overscroll-contain pt-[calc(6rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] px-6 sm:px-10">
           <ul className="flex flex-col gap-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight">
             {links.map((l, i) => (
               <li

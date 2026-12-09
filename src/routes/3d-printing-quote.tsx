@@ -485,7 +485,7 @@ function QuotePage() {
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        className="px-3 py-2 border border-border font-mono hover:border-primary/60"
+                        className="min-h-11 min-w-11 px-3 py-2 border border-border font-mono hover:border-primary/60"
                         aria-label="decrease"
                       >−</button>
                       <input
@@ -499,7 +499,7 @@ function QuotePage() {
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.min(999, q + 1))}
-                        className="px-3 py-2 border border-border font-mono hover:border-primary/60"
+                        className="min-h-11 min-w-11 px-3 py-2 border border-border font-mono hover:border-primary/60"
                         aria-label="increase"
                       >+</button>
                     </div>
@@ -542,7 +542,7 @@ function QuotePage() {
                 </div>
                 <Input name="name" label={L.name} required />
                 <Input name="email" label={L.email} type="email" required />
-                <Input name="phone" label={L.phone} required />
+                <Input name="phone" label={L.phone} type="tel" required />
                 <div>
                   <Label htmlFor="quote-notes">{L.notes}</Label>
                   <textarea
@@ -550,7 +550,7 @@ function QuotePage() {
                     name="notes"
                     rows={4}
                     maxLength={2000}
-                    className="mt-3 w-full bg-transparent border border-border focus:border-primary outline-none px-4 py-3 font-sans text-sm resize-y transition-colors"
+                    className="mt-3 w-full bg-transparent border border-border focus:border-primary outline-none px-4 py-3 font-sans text-base md:text-sm resize-y transition-colors"
                   />
                 </div>
 
