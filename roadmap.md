@@ -21,3 +21,5 @@
 - [x] Layout/media/animation/accessibility pass preserving content, routes, SEO and business rules; responsive WebP photos, mobile poster, split 3D and homepage sections, accessible controls and bounded dialogs
 - [x] Final verification: 405 route-width checks (zero overflow/runtime errors; expected 404 responses only), 48 short-height checks, 36 authenticated checks, partner/3D/cookie/menu/language interactions, typecheck, build and 18 consent/pricing tests; not published
 - [x] Report limitations: dev Lighthouse performance 80 (target 90 unmet), LCP 3.5s (target 2.5s unmet), third-party 3D warnings; physical-device/cross-browser/4K verification not available
+
+- [x] Portfolio: shared partner details/fullscreen gallery, catalog-derived work grid/filters/SEO, scroll-loaded eight-project CAD deck; 375/1440 interactions and 320/768/2560/3840 bounds verified, 22 tests and production build passed; not published

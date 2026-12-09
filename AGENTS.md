@@ -1,5 +1,7 @@
 - Material-only estimates: math lives in pure `src/lib/material-estimate.ts` (unit-tested); AI only interprets geometry/material and its prices are ignored. Why: deterministic, auditable prices.
 - Photos use `src/lib/photo.ts` for responsive CDN sources and intrinsic sizes; keep originals for metadata. Why: reduce transfers without changing SEO images.
+- Partner portfolio cards, filters and JSON-LD are derived in `src/lib/partner-work.ts` from `clients.ts`; homepage and portfolio share `PartnerDialog`. Why: new partners appear automatically with identical details.
+- Portfolio loads `EngineeringSection` only when its reserved viewport intersects; embedded deck preserves vertical page scrolling and scopes arrow keys to deck focus. Why: defer Three.js and avoid trapping page navigation.
 - Submission uploads use a shared helper and server-issued signed creation capabilities for random paths, with no direct client INSERT policy. Why: preserve guest forms without allowing arbitrary bucket writes.
 - MCP tools require delegated OAuth with a client claim and forward the verified caller token through the shared client, never admin access. Why: external access must preserve user identity and existing RLS.
 - MCP printing-material reads use the RLS-protected customer-safe catalog, kept read-only for customers and synchronized by a trigger from materials; never widen base-material reads. Why: availability must be visible without exposing costs or exact stock.

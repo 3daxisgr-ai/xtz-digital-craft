@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { CLIENTS } from "@/components/xtz/clients";
+import { matchesWorkFilter, partnerWork, workFilters, workSchema } from "./partner-work";
+
+describe("partner portfolio data rules", () => {
+  it("shows every partner from the shared catalog without duplicating its data", () => {
+    expect(new Set(partnerWork().map((w) => w.client.id))).toEqual(new Set(CLIENTS.map((c) => c.id)));
+    for (const work of partnerWork()) expect(CLIENTS).toContain(work.client);
+  });
+  it("creates one card per project and retains partners without projects", () => {
+    const c = CLIENTS.find((c) => c.id === "hotemedia")!;
+    const project = c.projects![0]!;
+    expect(partnerWork([{ ...c, projects: [project, { ...project, id: "second" }] }])).toHaveLength(2);
+    expect(partnerWork([{ ...c, projects: [] }])).toHaveLength(1);
+  });
+  it("uses only real categories and services for filters", () => {
+    const labels = CLIENTS.flatMap((c) => [c.category.EN, ...c.services.map((s) => s.EN)]);
+    expect(workFilters().map((f) => f.EN)).toEqual([...new Set(labels)]);
+    const ie = CLIENTS.find((c) => c.id === "iegroup")!;
+    expect(matchesWorkFilter(ie, "Laser cutting")).toBe(true);
+    expect(matchesWorkFilter(ie, "3D printing")).toBe(false);
+    expect(matchesWorkFilter(ie, "")).toBe(true);
+  });
+  it("builds structured data from all work cards", () => {
+    expect(workSchema().itemListElement).toHaveLength(partnerWork().length);
+    expect(workSchema().itemListElement.map((x) => x.item.about.name)).toEqual(partnerWork().map((x) => x.client.name));
+  });
+});

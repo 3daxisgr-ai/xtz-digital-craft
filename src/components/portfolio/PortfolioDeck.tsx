@@ -45,11 +45,13 @@ export function PortfolioDeck({
   projects,
   onOpenDetails,
   paused = false,
+  embedded = false,
 }: {
   projects: Project[];
   onOpenDetails: (p: Project) => void;
   /** pause the 3D render loop (intro overlay or details viewer on top) */
   paused?: boolean;
+  embedded?: boolean;
 }) {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
@@ -139,6 +141,7 @@ export function PortfolioDeck({
     const el = shellRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if (embedded && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return;
       if ((e.target as HTMLElement | null)?.closest("[data-deck-scroll]")) return;
       e.preventDefault();
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
@@ -152,21 +155,23 @@ export function PortfolioDeck({
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [go]);
+  }, [go, embedded]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (embedded && !shellRef.current?.contains(document.activeElement)) return;
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go]);
+  }, [go, embedded]);
 
 
   return (
     <div
       ref={shellRef}
+      tabIndex={embedded ? 0 : undefined}
       className="relative h-[100dvh] w-full overflow-hidden overscroll-none"
       style={{ backgroundColor: "#0B0F14" }}
       onTouchStart={(e) => {

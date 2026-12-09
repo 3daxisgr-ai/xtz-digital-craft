@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Images } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Images, Maximize2 } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { ClientProject } from "./clients";
 import { photoProps } from "@/lib/photo";
 
@@ -84,8 +85,9 @@ export function ProjectDetail({
   onBack?: () => void;
 }) {
   const [i, setI] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
   const N = project.photos.length;
-  const go = (d: number) => setI((x) => (x + d + N) % N);
+  const go = (d: number) => N > 0 && setI((x) => (x + d + N) % N);
   const photo = project.photos[i];
 
   const ref = useRef<HTMLElement>(null);
@@ -106,6 +108,7 @@ export function ProjectDetail({
       <div className="grid gap-0 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Gallery */}
         <div className="relative bg-muted">
+          {photo && <button type="button" onClick={() => setFullscreen(true)} aria-label={L === "GR" ? "Πλήρης οθόνη φωτογραφίας" : "View photo fullscreen"} className="absolute left-3 top-3 z-10 grid size-11 place-items-center rounded-full border border-border bg-background/80 text-foreground"><Maximize2 className="size-5" /></button>}
           <div className="relative mx-auto aspect-[3/4] max-h-[78svh] w-full">
             {photo && (
               <img
@@ -147,7 +150,7 @@ export function ProjectDetail({
             <button
               type="button"
               onClick={onBack}
-              className="group inline-flex items-center gap-2 self-start font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground transition-colors hover:text-primary"
+              className="group inline-flex min-h-11 items-center gap-2 self-start font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground transition-colors hover:text-primary"
             >
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1 motion-reduce:transition-none" />
               {partnerName}
@@ -177,7 +180,7 @@ export function ProjectDetail({
                     onClick={() => setI(k)}
                     aria-label={ph.alt[L]}
                     aria-current={k === i}
-                    className={`block aspect-[3/4] w-full overflow-hidden rounded-md border transition-all duration-300 ${
+                    className={`block min-h-11 min-w-11 aspect-[3/4] w-full overflow-hidden rounded-md border transition-all duration-300 ${
                       k === i ? "border-primary opacity-100" : "border-border/40 opacity-50 hover:opacity-90"
                     }`}
                   >
@@ -189,6 +192,17 @@ export function ProjectDetail({
           )}
         </div>
       </div>
+      <Dialog open={fullscreen} onOpenChange={setFullscreen}>
+        <DialogContent className="h-[100dvh] max-h-[100dvh] w-full max-w-none border-0 bg-background p-4 pt-16 md:p-12" onKeyDown={(e) => { if (e.key === "ArrowRight") { e.stopPropagation(); go(1); } if (e.key === "ArrowLeft") { e.stopPropagation(); go(-1); } }}>
+          <DialogTitle className="sr-only">{project.title[L]}</DialogTitle>
+          <DialogDescription className="sr-only">{photo?.alt[L]}</DialogDescription>
+          {photo && <img {...photoProps(photo.src)} alt={photo.alt[L]} className="h-full min-h-0 w-full object-contain" />}
+          {N > 1 && <>
+            <button type="button" onClick={() => go(-1)} aria-label={L === "GR" ? "Προηγούμενη φωτογραφία" : "Previous photo"} className="absolute left-3 top-1/2 grid size-11 place-items-center rounded-full bg-background/80"><ChevronLeft className="size-5" /></button>
+            <button type="button" onClick={() => go(1)} aria-label={L === "GR" ? "Επόμενη φωτογραφία" : "Next photo"} className="absolute right-3 top-1/2 grid size-11 place-items-center rounded-full bg-background/80"><ChevronRight className="size-5" /></button>
+          </>}
+        </DialogContent>
+      </Dialog>
     </article>
   );
 }
