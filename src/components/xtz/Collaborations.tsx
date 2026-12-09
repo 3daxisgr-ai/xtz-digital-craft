@@ -14,6 +14,7 @@ const PROOF: { GR: string; EN: string; partner: string }[] = [
   { partner: "SARIDIS", GR: "Σχεδιασμός και 3D εκτύπωση εξαρτημάτων για ψυκτικές μονάδες", EN: "Design and 3D printing of components for refrigeration units" },
   { partner: "KART VOLAN", GR: "Πάνω από 50 εξατομικευμένα Nassau Panels (μπροστινές πινακίδες αριθμού) για καρτ", EN: "More than 50 custom Nassau Panels (front number plates) for karts" },
   { partner: "THE CUTMAN", GR: "Σχεδιασμός και κατασκευή τριών εξατομικευμένων μεταλλικών ραφιών", EN: "Design and fabrication of three custom metal shelves" },
+  { partner: "INTELLIGENT ENTERTAINMENT", GR: "Μεταλλικές κατασκευές για το Escape Arcade και το Bird Cage", EN: "Metal fabrication for the Escape Arcade and the Bird Cage" },
 ];
 
 export function Collaborations() {
@@ -106,13 +107,17 @@ export function Collaborations() {
           {active && !project && (
             <article>
               <div className="relative aspect-[16/9] bg-muted">
-                {active.image ? (
+                {active.image && active.imageFit === "contain" ? (
+                  <div className="flex h-full items-center justify-center bg-white p-8 md:p-12">
+                    <img src={active.image} alt={active.imageAlt?.[L] ?? active.name} className="max-h-full max-w-full object-contain" />
+                  </div>
+                ) : active.image ? (
                   <img src={active.image} alt={active.imageAlt?.[L] ?? `${active.name} — TOREO collaboration`} className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center"><LogoPlate client={active} className="h-24" /></div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
-                <span className="absolute right-4 bottom-3 font-mono text-[10px] text-foreground/50">{active.imageCredit}</span>
+                {active.imageFit !== "contain" && <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />}
+                <span className={`absolute right-4 bottom-3 font-mono text-[10px] ${active.imageFit === "contain" ? "text-neutral-500" : "text-foreground/50"}`}>{active.imageCredit}</span>
                 <DialogClose className="absolute right-4 top-4 rounded-full bg-background/80 p-2 text-foreground hover:bg-background">
                   <X className="h-5 w-5" />
                   <span className="sr-only">{L === "GR" ? "Κλείσιμο" : "Close"}</span>

@@ -12,6 +12,7 @@ import cosmos1559 from "@/assets/hotemedia-cosmos-1559.jpg.asset.json";
 import kartvolanLogo from "@/assets/kartvolan-logo.png.asset.json";
 import kartvolanImage from "@/assets/kartvolan-karts-track.jpg.asset.json";
 import thecutmanLogo from "@/assets/thecutman-logo.png.asset.json";
+import iegroupLogo from "@/assets/iegroup-logo.png.asset.json";
 import thecutmanImage from "@/assets/thecutman-barber-at-work.jpg.asset.json";
 
 export type Bi = { EN: string; GR: string };
@@ -47,6 +48,8 @@ export interface Client {
   plate?: "dark";
   location?: Bi;
   image: string | null; // null → clean logo placeholder
+  /** "contain" shows the banner whole on a light plate (e.g. a logo used as the banner). */
+  imageFit?: "contain";
   imageAlt?: Bi; // describes what the partner photo shows (never imply it is TOREO's work)
   imageCredit: string; // official source of the photograph
   website: string;
@@ -204,6 +207,34 @@ export const CLIENTS: Client[] = [
     },
     services: [
       { EN: "Design", GR: "Σχεδιασμός" },
+      { EN: "Custom metal fabrication", GR: "Εξατομικευμένη μεταλλική κατασκευή" },
+    ],
+    status: null,
+  },
+  {
+    id: "iegroup",
+    name: "Intelligent Entertainment",
+    logo: iegroupLogo.url,
+    // No project photo yet: the official logo doubles as the banner.
+    image: iegroupLogo.url,
+    imageFit: "contain",
+    imageAlt: { EN: "Intelligent Entertainment logo", GR: "Λογότυπο Intelligent Entertainment" },
+    imageCredit: "Logo: iegroup.gr",
+    website: "https://www.iegroup.gr/",
+    location: { EN: "Thessaloniki, Greece", GR: "Θεσσαλονίκη, Ελλάδα" },
+    category: { EN: "Entertainment & Leisure", GR: "Ψυχαγωγία & Αναψυχή" },
+    label: { EN: "Metal Fabrication Collaboration", GR: "Συνεργασία μεταλλικών κατασκευών" },
+    description: {
+      EN: "We collaborated with Intelligent Entertainment on the metal fabrication of two entertainment installations: the Escape Arcade and the Bird Cage.",
+      GR: "Συνεργαστήκαμε με την Intelligent Entertainment στις μεταλλικές κατασκευές για δύο εγκαταστάσεις ψυχαγωγίας: το Escape Arcade και το Bird Cage.",
+    },
+    delivered: {
+      EN: "Laser-cut and bent metal parts for the Escape Arcade, and a large custom metal cage (Bird Cage).",
+      GR: "Μεταλλικά εξαρτήματα από κοπή laser και διαμόρφωση για το Escape Arcade, και ένα μεγάλο εξατομικευμένο μεταλλικό κλουβί (Bird Cage).",
+    },
+    services: [
+      { EN: "Laser cutting", GR: "Κοπή laser" },
+      { EN: "Sheet metal bending", GR: "Διαμόρφωση λαμαρίνας" },
       { EN: "Custom metal fabrication", GR: "Εξατομικευμένη μεταλλική κατασκευή" },
     ],
     status: null,
