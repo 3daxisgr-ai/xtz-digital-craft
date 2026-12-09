@@ -17,6 +17,7 @@
 - [x] Order authenticity + order↔customer name/email check (genuine / inquiry / not an order / review) with reasons; strong mislinks only, logged
 - [x] Dashboard: separate customers vs prospects/suppliers/automated; queues for suspected non-order, wrong association, duplicates, uncertain customers
 - [x] Partners: add THE CUTMAN (logo from shop sign, card with three-shelves description), verify strip + card
-- [ ] Whole-site performance/responsiveness: baseline every public route at required widths; record overflow, console errors and home screenshots
-- [ ] Fix only confirmed layout, media-loading, animation and accessibility issues without changing content, routes, SEO, consent, forms or business logic
-- [ ] Re-run route/browser matrix, dialogs/navigation/3D checks, typecheck and production build; report before/after and any unresolved decisions; do not publish
+- [x] Whole-site performance/responsiveness baseline: 27 routes × 6 widths, authenticated routes, screenshots and mobile Lighthouse
+- [x] Layout/media/animation/accessibility pass preserving content, routes, SEO and business rules; responsive WebP photos, mobile poster, split 3D and homepage sections, accessible controls and bounded dialogs
+- [x] Final verification: 405 route-width checks (zero overflow/runtime errors; expected 404 responses only), 48 short-height checks, 36 authenticated checks, partner/3D/cookie/menu/language interactions, typecheck, build and 18 consent/pricing tests; not published
+- [x] Report limitations: dev Lighthouse performance 80 (target 90 unmet), LCP 3.5s (target 2.5s unmet), third-party 3D warnings; physical-device/cross-browser/4K verification not available
