@@ -21,6 +21,33 @@ describe("partner portfolio data rules", () => {
     expect(matchesWorkFilter(ie, "3D printing")).toBe(false);
     expect(matchesWorkFilter(ie, "")).toBe(true);
   });
+  it("applies the own-project-photo-or-official-logo rule to every partner", () => {
+    for (const client of CLIENTS) {
+      const ownPhotos = client.projects?.flatMap((project) => project.photos.map((photo) => photo.src)) ?? [];
+      if (ownPhotos.length) expect(ownPhotos).toContain(client.image);
+      else {
+        expect(client.image).toBe(client.logo);
+        expect(client.imageFit).toBe("contain");
+      }
+    }
+  });
+  it("uses TOREO's Cosmos photo as HOTEMEDIA's banner", () => {
+    const client = CLIENTS.find((c) => c.id === "hotemedia")!;
+    const cover = client.projects![0]!.photos[0]!;
+    expect(client.image).toBe(cover.src);
+    expect(client.imageAlt).toEqual(cover.alt);
+    expect(client.imageCredit).toBe("");
+  });
+  it("uses official contain-fit logos when no TOREO project photo exists", () => {
+    for (const [id, credit] of [["metlen", "Logo: metlen.com"], ["saridis", "Logo: saridis.gr"], ["kartvolan", "Logo: kartvolan.gr"], ["thecutman", ""], ["iegroup", "Logo: iegroup.gr"]] as const) {
+      const client = CLIENTS.find((c) => c.id === id)!;
+      expect(client.image).toBe(client.logo);
+      expect(client.imageFit).toBe("contain");
+      expect(client.imageAlt).toEqual({ EN: `${id === "metlen" ? "METLEN" : id === "saridis" ? "SARIDIS" : id === "kartvolan" ? "Kart Volan" : id === "thecutman" ? "THE CUTMAN" : "Intelligent Entertainment"} logo`, GR: `Λογότυπο ${id === "metlen" ? "METLEN" : id === "saridis" ? "SARIDIS" : id === "kartvolan" ? "Kart Volan" : id === "thecutman" ? "THE CUTMAN" : "Intelligent Entertainment"}` });
+      expect(client.imageCredit).toBe(credit);
+    }
+    expect(CLIENTS.find((c) => c.id === "thecutman")!.plate).toBe("dark");
+  });
   it("builds structured data from all work cards", () => {
     expect(workSchema().itemListElement).toHaveLength(partnerWork().length);
     expect(workSchema().itemListElement.map((x) => x.item.about.name)).toEqual(partnerWork().map((x) => x.client.name));

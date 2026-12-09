@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Navigation } from "@/components/xtz/Navigation";
 import { Footer } from "@/components/xtz/Footer";
@@ -10,7 +10,6 @@ import { useI18n } from "@/components/xtz/i18n";
 import { photoProps } from "@/lib/photo";
 import { matchesWorkFilter, partnerWork, workFilters, workSchema } from "@/lib/partner-work";
 
-const EngineeringSection = lazy(() => import("@/components/portfolio/EngineeringSection"));
 const title = "Έργα & συνεργάτες — TOREO | Κατασκευές στη Θεσσαλονίκη";
 const description = "Πραγματικά έργα της TOREO για τους συνεργάτες μας: εξατομικευμένες μεταλλικές κατασκευές, κοπή laser, διαμόρφωση λαμαρίνας και 3D εκτύπωση.";
 export const Route = createFileRoute("/portfolio")({
@@ -33,20 +32,6 @@ function PortfolioPage() {
   const L = lang === "GR" ? "GR" : "EN";
   const [filter, setFilter] = useState("");
   const [active, setActive] = useState<Client | null>(null);
-  const [load3D, setLoad3D] = useState(false);
-  const [visible3D, setVisible3D] = useState(false);
-  const engineering = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = engineering.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      const visible = entry?.isIntersecting ?? false;
-      setVisible3D(visible);
-      if (visible) setLoad3D(true);
-    }, { threshold: 0.01 });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
   const work = partnerWork().filter((w) => matchesWorkFilter(w.client, filter));
   const cta = <Link to="/start" className="inline-flex min-h-11 items-center justify-center gap-3 border border-primary/50 bg-primary/10 px-5 py-4 font-mono text-xs tracking-widest text-primary transition-colors hover:bg-primary/20">Upload CAD &amp; request a quote <ArrowUpRight className="size-4 shrink-0" /></Link>;
 
@@ -80,8 +65,8 @@ function PortfolioPage() {
             const contain = !cover && (client.imageFit === "contain" || !client.image);
             return <li key={id} id={`work-${id}`} className="min-w-0 scroll-mt-28">
               <button type="button" onClick={() => setActive(client)} aria-label={`${L === "GR" ? "Άνοιγμα έργου" : "Open work"}: ${client.name}${project ? ` — ${project.title[L]}` : ""}`} className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card text-left transition-colors hover:border-primary/60">
-                <div className={`relative aspect-[4/3] w-full overflow-hidden ${contain ? "bg-white" : "bg-muted"}`}>
-                  {src && <img {...photoProps(src, "(min-width: 1600px) 480px, (min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw")} alt={cover?.alt[L] ?? client.imageAlt?.[L] ?? client.name} loading="lazy" decoding="async" className={`h-full w-full ${contain ? "object-contain p-8" : "object-cover"}`} />}
+                <div className={`relative aspect-[4/3] w-full overflow-hidden ${contain ? client.plate === "dark" ? "bg-background" : "bg-white" : "bg-muted"}`}>
+                  {src && <img {...photoProps(src, "(min-width: 1600px) 480px, (min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw")} alt={cover?.alt[L] ?? client.imageAlt?.[L] ?? client.name} loading="lazy" decoding="async" className={`h-full w-full ${contain ? "object-contain p-6 sm:p-8" : "object-cover"}`} />}
                   {!cover && client.imageCredit && <span className={`absolute bottom-3 right-3 max-w-[90%] rounded bg-background/80 px-2 py-1 font-mono text-[10px] text-foreground/70`}>{client.imageCredit}</span>}
                 </div>
                 <div className="flex flex-1 flex-col gap-4 p-5 md:p-6">
@@ -98,14 +83,6 @@ function PortfolioPage() {
         </ul>
       </section>
     </div>
-    <section aria-labelledby="engineering-title" className="border-y border-border/50">
-      <div className="mx-auto max-w-[1600px] px-4 py-12 md:px-12">
-        <h2 id="engineering-title" className="font-display text-[clamp(1.8rem,4vw,3.5rem)] font-bold tracking-tight">{L === "GR" ? "Τεχνικά έργα σε 3D" : "Engineering projects in 3D"}</h2>
-      </div>
-      <div ref={engineering} className="min-h-dvh" data-testid="engineering-deck">
-        {load3D && <Suspense fallback={<div className="h-dvh animate-pulse bg-muted motion-reduce:animate-none" />}><EngineeringSection visible={visible3D} /></Suspense>}
-      </div>
-    </section>
     <section className="mx-auto flex max-w-[1600px] justify-center px-4 py-20 md:px-12">{cta}</section>
     <Footer />
     <PartnerDialog key={active?.id ?? "closed"} active={active} L={L} onClose={() => setActive(null)} />

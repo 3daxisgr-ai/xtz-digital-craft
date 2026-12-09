@@ -1,19 +1,14 @@
 import metlenLogo from "@/assets/metlen-logo.svg.asset.json";
-import metlenImage from "@/assets/metlen-headquarters.jpg.asset.json";
 import hotemediaLogo from "@/assets/hotemedia-logo.svg.asset.json";
 import saridisLogo from "@/assets/saridis-logo.png.asset.json";
-import saridisImage from "@/assets/saridis-professional-kitchen.jpg.asset.json";
-import hotemediaImage from "@/assets/hotemedia-led-display.jpg.asset.json";
 import cosmos1563 from "@/assets/hotemedia-cosmos-1563.jpg.asset.json";
 import cosmos1562 from "@/assets/hotemedia-cosmos-1562.jpg.asset.json";
 import cosmos1561 from "@/assets/hotemedia-cosmos-1561.jpg.asset.json";
 import cosmos1560 from "@/assets/hotemedia-cosmos-1560.jpg.asset.json";
 import cosmos1559 from "@/assets/hotemedia-cosmos-1559.jpg.asset.json";
 import kartvolanLogo from "@/assets/kartvolan-logo.png.asset.json";
-import kartvolanImage from "@/assets/kartvolan-karts-track.jpg.asset.json";
 import thecutmanLogo from "@/assets/thecutman-logo.png.asset.json";
 import iegroupLogo from "@/assets/iegroup-logo.png.asset.json";
-import thecutmanImage from "@/assets/thecutman-barber-at-work.jpg.asset.json";
 
 export type Bi = { EN: string; GR: string };
 
@@ -39,6 +34,8 @@ export interface ClientProject {
  * Selected collaborations. Add a new company by appending an entry here —
  * the section and modal render entirely from this data.
  * Only use confirmed information; never invent project scope.
+ * Banner rule: use TOREO's own project photo when available; otherwise use
+ * the official logo with imageFit "contain". Never use partner marketing photos.
  */
 export interface Client {
   id: string;
@@ -48,10 +45,10 @@ export interface Client {
   plate?: "dark";
   location?: Bi;
   image: string | null; // null → clean logo placeholder
-  /** "contain" shows the banner whole on a light plate (e.g. a logo used as the banner). */
+  /** "contain" shows a logo banner whole on a light plate, or a dark plate when plate is "dark". */
   imageFit?: "contain";
-  imageAlt?: Bi; // describes what the partner photo shows (never imply it is TOREO's work)
-  imageCredit: string; // official source of the photograph
+  imageAlt?: Bi; // describes the TOREO project photo or official partner logo
+  imageCredit: string; // official logo source; empty for TOREO's own photographs
   website: string;
   category: Bi;
   label: Bi;
@@ -67,8 +64,10 @@ export const CLIENTS: Client[] = [
     id: "metlen",
     name: "METLEN Energy & Metals",
     logo: metlenLogo.url,
-    image: metlenImage.url,
-    imageCredit: "Photo: metlen.com",
+    image: metlenLogo.url,
+    imageFit: "contain",
+    imageAlt: { EN: "METLEN logo", GR: "Λογότυπο METLEN" },
+    imageCredit: "Logo: metlen.com",
     website: "https://www.metlen.com/",
     category: { EN: "Energy & Metals", GR: "Ενέργεια & Μέταλλα" },
     label: { EN: "Industrial Collaboration", GR: "Βιομηχανική συνεργασία" },
@@ -91,8 +90,9 @@ export const CLIENTS: Client[] = [
     id: "hotemedia",
     name: "HOTEMEDIA",
     logo: hotemediaLogo.url,
-    image: hotemediaImage.url,
-    imageCredit: "Photo: hotemedia.gr",
+    image: cosmos1563.url,
+    imageAlt: { EN: "Ceiling-suspended four-screen TV stand at Cosmos", GR: "Κρεμαστή βάση τεσσάρων οθονών στο Cosmos" },
+    imageCredit: "",
     website: "https://hotemedia.gr/",
     category: { EN: "Technology & Commercial", GR: "Τεχνολογία & Εμπορικές λύσεις" },
     label: { EN: "Technology & Commercial Solutions", GR: "Τεχνολογία & Εμπορικές λύσεις" },
@@ -132,8 +132,10 @@ export const CLIENTS: Client[] = [
     id: "saridis",
     name: "SARIDIS",
     logo: saridisLogo.url,
-    image: saridisImage.url,
-    imageCredit: "Photo: saridis.gr",
+    image: saridisLogo.url,
+    imageFit: "contain",
+    imageAlt: { EN: "SARIDIS logo", GR: "Λογότυπο SARIDIS" },
+    imageCredit: "Logo: saridis.gr",
     website: "https://saridis.gr/",
     location: { EN: "Kavallari, Thessaloniki, Greece", GR: "Καβαλλάρι, Θεσσαλονίκη, Ελλάδα" },
     category: { EN: "Professional Equipment", GR: "Επαγγελματικός εξοπλισμός" },
@@ -156,13 +158,10 @@ export const CLIENTS: Client[] = [
     id: "kartvolan",
     name: "Kart Volan",
     logo: kartvolanLogo.url,
-    // Partner photo from kartvolan.gr — their karts at the track, not TOREO-made parts.
-    image: kartvolanImage.url,
-    imageAlt: {
-      EN: "Kart Volan karts at the track (photo: kartvolan.gr)",
-      GR: "Καρτ της Kart Volan στην πίστα (φωτογραφία: kartvolan.gr)",
-    },
-    imageCredit: "Photo: kartvolan.gr",
+    image: kartvolanLogo.url,
+    imageFit: "contain",
+    imageAlt: { EN: "Kart Volan logo", GR: "Λογότυπο Kart Volan" },
+    imageCredit: "Logo: kartvolan.gr",
     website: "https://kartvolan.gr/",
     location: { EN: "Lagadas, Thessaloniki, Greece", GR: "Λαγκαδάς, Θεσσαλονίκη, Ελλάδα" },
     category: { EN: "Karting & Motorsport", GR: "Karting & Μηχανοκίνητος αθλητισμός" },
@@ -187,12 +186,9 @@ export const CLIENTS: Client[] = [
     // Clean redraw of the white lettering on The Cutman's own shop sign (owner-supplied photo).
     logo: thecutmanLogo.url,
     plate: "dark",
-    // Owner-supplied barbershop photo — not TOREO's shelves.
-    image: thecutmanImage.url,
-    imageAlt: {
-      EN: "A barber cutting a client's hair in a barber chair",
-      GR: "Κουρέας κουρεύει πελάτη σε καρέκλα κουρείου",
-    },
+    image: thecutmanLogo.url,
+    imageFit: "contain",
+    imageAlt: { EN: "THE CUTMAN logo", GR: "Λογότυπο THE CUTMAN" },
     imageCredit: "",
     website: "",
     category: { EN: "Retail", GR: "Εμπορικό κατάστημα" },

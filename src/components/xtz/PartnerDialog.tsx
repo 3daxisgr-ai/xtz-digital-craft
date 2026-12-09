@@ -35,8 +35,8 @@ export function PartnerDialog({ active, L, onClose }: { active: Client | null; L
               <article>
               <div className="relative aspect-[16/9] bg-muted">
                 {active.image && active.imageFit === "contain" ? (
-                  <div className="flex h-full items-center justify-center bg-white p-8 md:p-12">
-                    <img {...photoProps(active.image, "95vw")} width={active.imageFit === "contain" ? 860 : undefined} height={active.imageFit === "contain" ? 230 : undefined} alt={active.imageAlt?.[L] ?? active.name} className="max-h-full max-w-full object-contain" />
+                  <div className={`flex h-full items-center justify-center p-6 sm:p-8 md:p-12 ${active.plate === "dark" ? "bg-background" : "bg-white"}`}>
+                    <img {...photoProps(active.image, "95vw")} alt={active.imageAlt?.[L] ?? active.name} className="max-h-full max-w-full object-contain" />
                   </div>
                 ) : active.image ? (
                   <img {...photoProps(active.image, "95vw")} alt={active.imageAlt?.[L] ?? `${active.name} — TOREO collaboration`} className="h-full w-full object-cover" />
@@ -44,7 +44,7 @@ export function PartnerDialog({ active, L, onClose }: { active: Client | null; L
                   <div className="flex h-full items-center justify-center"><LogoPlate client={active} className="h-24" /></div>
                 )}
                 {active.imageFit !== "contain" && <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />}
-                <span className={`absolute right-4 bottom-3 font-mono text-[10px] ${active.imageFit === "contain" ? "text-neutral-500" : "text-foreground/50"}`}>{active.imageCredit}</span>
+                <span className={`absolute bottom-3 right-4 font-mono text-[10px] ${active.imageFit === "contain" ? active.plate === "dark" ? "text-muted-foreground" : "text-neutral-500" : "text-foreground/50"}`}>{active.imageCredit}</span>
               </div>
               <div className="p-6 md:p-10 space-y-8">
                 <div className="flex flex-wrap items-center gap-6">

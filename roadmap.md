@@ -23,3 +23,5 @@
 - [x] Report limitations: dev Lighthouse performance 80 (target 90 unmet), LCP 3.5s (target 2.5s unmet), third-party 3D warnings; physical-device/cross-browser/4K verification not available
 
 - [x] Portfolio: shared partner details/fullscreen gallery, catalog-derived work grid/filters/SEO, scroll-loaded eight-project CAD deck; 375/1440 interactions and 320/768/2560/3840 bounds verified, 22 tests and production build passed; not published
+- [x] Remove all public 3D design showcases and showcase-only code/data; retain visitor upload previews
+- [x] Use TOREO project photos or official contain-fit logos for every partner banner; verify cards/dialogs and tests
