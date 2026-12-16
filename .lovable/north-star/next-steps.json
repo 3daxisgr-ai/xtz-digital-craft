@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "run_id": "01a27f98-7b03-7108-addf-d95a4993c62a",
+  "refreshed_at": "2026-12-16T16:07:04.032677136Z",
+  "nudged_at": "2026-12-16T15:49:36.918Z",
+  "period": "9–16 December 2026",
+  "window": {
+    "from": "2026-12-09",
+    "to": "2026-12-16",
+    "visits": 56
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "greek-quote-request-form",
+      "lane": "polish",
+      "title": "Show the metal work request form in Greek",
+      "status": "open",
+      "problem": "Greek visitors can't read the request form for metal work",
+      "cause": "The site opens in Greek, but the request form for laser cutting, bending, welding, spare parts and design shows only English, so Greek customers must fill it in a second language.",
+      "kind": "change",
+      "target": {
+        "metric": "Orders marked delivered each month",
+        "window_days": 60
+      },
+      "cta": "Translate the request form",
+      "change": "Follow the GR/EN switch on every label, hint and error, so Greek customers can send a request.",
+      "message": "Please translate the quote request form for laser cutting, bending, welding, replacement parts and design into Greek, so it follows the site's GR/EN switch on every label, hint and error message, the way the 3D printing quote already does. The site opens in Greek and 38 of 56 visits this week came from Greece. This is step greek-quote-request-form in .lovable/north-star/next-steps.json.",
+      "journey_step": "Quote request form",
+      "context": "Week 2026-12-09 to 2026-12-16: 56 visits (bots left out); 4 visits look automated (4 single-page home visits within 40 seconds, no referrer) and are left out of the path counts below. 38 of 56 visits came from Greece. The site's language defaults to GR. The /request form (used by 5 of the 6 categories on /start: laser, bending, welding, replacement, design) has no GR text at all: about 80 hard-coded English labels plus English validation and toast messages; /3d-printing-quote is already bilingual and can serve as the pattern. Path counts: 37 visits opened the home page, 3 opened /start, 0 opened /request. The hero quote button is a full-page link, so a visit that follows it shows up as a new visit on /start."
+    },
+    {
+      "id": "quote-button-equipment-forum",
+      "lane": "polish",
+      "title": "Add a quote button to the equipment and updates pages",
+      "status": "open",
+      "problem": "Equipment and updates page visitors can't ask for a quote there",
+      "cause": "Both pages show machines and workshop news but end with no quote button, so visitors must go back to the menu to start a project.",
+      "kind": "change",
+      "target": {
+        "metric": "Orders marked delivered each month",
+        "window_days": 60
+      },
+      "cta": "Add quote buttons to pages",
+      "change": "Put one below the machine list and below the updates, so visitors can go straight to a request.",
+      "message": "Please add an \"UPLOAD CAD & REQUEST A QUOTE\" button that leads to the Start a project page below the machine list on the equipment page and below the posts on the forum page, in both languages. 13 visits opened the equipment page and 10 the forum page this week, and none of them went on to start a project. This is step quote-button-equipment-forum in .lovable/north-star/next-steps.json.",
+      "context": "Week 2026-12-09 to 2026-12-16, 52 visits after leaving out 4 that look automated: 13 visits opened /equipment (the second most visited page) and 10 opened /forum (7 of them saw only that page); none of them opened /start. Neither page's body links to /start; only the header and footer do, and the header's quote button is hidden on phones (it sits inside the burger menu). /portfolio already has such a button that can serve as the pattern."
+    },
+    {
+      "id": "greek-metal-page-real-projects",
+      "lane": "polish",
+      "title": "Show finished customer projects on the Greek metal parts page",
+      "status": "open",
+      "problem": "Greek searchers for metal parts can't see work the shop has done",
+      "cause": "The Greek custom metal parts page lists services and file types but shows no finished customer projects, so searchers can't judge the work.",
+      "kind": "change",
+      "target": {
+        "metric": "Orders marked delivered each month",
+        "window_days": 90
+      },
+      "cta": "Show finished projects",
+      "change": "Add verified examples with photos and a quote button there, so searchers can trust it and ask.",
+      "message": "Please add verified finished customer projects, with photos the site already has, plus a clear quote button to the Greek custom metal parts page. Keep its page title and sharing text as they are, and ask me which projects I may show and what I must not promise. 11 visits came from search engines this week. This is step greek-metal-page-real-projects in .lovable/north-star/next-steps.json.",
+      "context": "Open action 1 of the saved marketing plan (status to do): improve the Greek custom metal parts page with verified project examples, file requirements, materials and a clear quote link; the plan says not to invent delivery promises, certifications or prices and to keep existing titles and sharing tags. 2 visits opened /gr/custom-metal-parts. The site already has partner project photos used on the home page and portfolio. Follow the marketing skill for the page content."
+    },
+    {
+      "id": "google-maps-business-listing",
+      "lane": "reach",
+      "title": "Check or set up the workshop's Google Maps listing",
+      "status": "open",
+      "problem": "Few local buyers reach the site from Google Maps yet",
+      "cause": "The likely cause is that no Google Maps listing pointing to the site has been confirmed.",
+      "kind": "change",
+      "cta": "Check your Maps listing",
+      "change": "Claim or update the Google Business Profile with the site, so local buyers find the workshop.",
+      "message": "Help me check whether TOREO already has a Google Business Profile, and claim or update it with the website, services and opening hours if it is eligible. Ask me for the real address and contact details I want to show. This is step google-maps-business-listing in .lovable/north-star/next-steps.json.",
+      "context": "Open action 2 of the saved marketing plan (status to do): check the existing Google Business Profile; improve or create it only if eligible; the owner must confirm the profile and the real address. Done outside the app; follow the marketing skill."
+    }
+  ]
+}
