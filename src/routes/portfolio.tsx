@@ -55,7 +55,7 @@ function PortfolioPage() {
       <section aria-label={L === "GR" ? "Έργα συνεργατών" : "Partner work"}>
         <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3" data-testid="partner-work-grid">
           {work.map(({ id, client, project }) => {
-            const cover = project?.photos[0];
+            const cover = project?.cover ?? project?.photos[0];
             const src = cover?.src ?? client.image ?? client.logo;
             const contain = !cover && (client.imageFit === "contain" || !client.image);
             return <li key={id} id={`work-${id}`} className="min-w-0 scroll-mt-28">

@@ -23,7 +23,7 @@ describe("partner portfolio data rules", () => {
   });
   it("applies the own-project-photo-or-official-logo rule to every partner", () => {
     for (const client of CLIENTS) {
-      const ownPhotos = client.projects?.flatMap((project) => project.photos.map((photo) => photo.src)) ?? [];
+      const ownPhotos = client.projects?.flatMap((project) => [...project.photos.map((photo) => photo.src), ...(project.cover ? [project.cover.src] : [])]) ?? [];
       if (ownPhotos.length) expect(ownPhotos).toContain(client.image);
       else {
         expect(client.image).toBe(client.logo);
@@ -44,7 +44,8 @@ describe("partner portfolio data rules", () => {
     const photos = client.projects![0]!.photos;
     expect(photos).toHaveLength(10);
     expect(new Set(photos.map((photo) => photo.src)).size).toBe(10);
-    expect(client.image).toBe(photos[0]!.src);
+    expect(client.image).toBe(client.projects![0]!.cover!.src);
+    expect(client.image).toContain("saridis-refrigeration-banner.webp");
     expect(client.imageFit).toBeUndefined();
     expect(client.imageCredit).toBe("");
   });

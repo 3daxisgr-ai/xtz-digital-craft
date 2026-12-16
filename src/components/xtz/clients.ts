@@ -1,5 +1,6 @@
 import metlenLogo from "@/assets/metlen-logo.svg.asset.json";
 import hotemediaLogo from "@/assets/hotemedia-logo.svg.asset.json";
+import saridisBanner from "@/assets/saridis-refrigeration-banner.webp.asset.json";
 import saridisLogo from "@/assets/saridis-logo.png.asset.json";
 import saridis1829 from "@/assets/saridis-component-1829.webp.asset.json";
 import saridis1830 from "@/assets/saridis-component-1830.webp.asset.json";
@@ -37,7 +38,8 @@ export interface ClientProject {
   title: Bi;
   description: Bi;
   work: Bi; // what TOREO made — confirmed by the owner only
-  photos: ProjectPhoto[]; // first photo is the cover
+  cover?: ProjectPhoto; // optional owner-selected banner without reordering the gallery
+  photos: ProjectPhoto[]; // first photo is the default cover
 }
 
 /**
@@ -142,7 +144,7 @@ export const CLIENTS: Client[] = [
     id: "saridis",
     name: "SARIDIS",
     logo: saridisLogo.url,
-    image: saridis1829.url,
+    image: saridisBanner.url,
     imageAlt: { EN: "Custom component installed in a SARIDIS refrigeration unit", GR: "Εξειδικευμένο εξάρτημα τοποθετημένο σε ψυκτική μονάδα SARIDIS" },
     imageCredit: "",
     website: "https://saridis.gr/",
@@ -165,6 +167,7 @@ export const CLIENTS: Client[] = [
     projects: [
       {
         id: "refrigeration-components",
+        cover: { src: saridisBanner.url, alt: { EN: "Custom component installed in a SARIDIS refrigeration unit", GR: "Εξειδικευμένο εξάρτημα τοποθετημένο σε ψυκτική μονάδα SARIDIS" } },
         title: { EN: "Custom components for refrigeration units", GR: "Εξειδικευμένα εξαρτήματα για ψυκτικές μονάδες" },
         description: {
           EN: "TOREO collaborated with SARIDIS on the design and 3D printing of custom components for refrigeration units.",

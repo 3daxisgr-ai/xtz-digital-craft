@@ -35,7 +35,7 @@ export function ProjectGrid({
       </h4>
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((p) => {
-          const cover = p.photos[0];
+          const cover = p.cover ?? p.photos[0];
           return (
             <li key={p.id}>
               <button
