@@ -99,48 +99,6 @@ export const CLIENTS: Client[] = [
     status: null,
   },
   {
-    id: "hotemedia",
-    name: "HOTEMEDIA",
-    logo: hotemediaLogo.url,
-    image: cosmos1563.url,
-    imageAlt: { EN: "Ceiling-suspended four-screen TV stand at Cosmos", GR: "Κρεμαστή βάση τεσσάρων οθονών στο Cosmos" },
-    imageCredit: "",
-    website: "https://hotemedia.gr/",
-    category: { EN: "Technology & Commercial", GR: "Τεχνολογία & Εμπορικές λύσεις" },
-    label: { EN: "Technology & Commercial Solutions", GR: "Τεχνολογία & Εμπορικές λύσεις" },
-    description: {
-      EN: "TOREO collaborated with HOTEMEDIA on the manufacture of TV stands for the Cosmos shopping center.",
-      GR: "Η TOREO συνεργάστηκε με τη HOTEMEDIA στην κατασκευή βάσεων τηλεοράσεων για το εμπορικό κέντρο Cosmos.",
-    },
-    delivered: {
-      EN: "TV stands for the Cosmos shopping center.",
-      GR: "Βάσεις τηλεοράσεων για το εμπορικό κέντρο Cosmos.",
-    },
-    services: [
-      { EN: "Custom manufacturing", GR: "Εξατομικευμένη κατασκευή" },
-      { EN: "TV stands", GR: "Βάσεις τηλεοράσεων" },
-    ],
-    status: null,
-    projects: [
-      {
-        id: "cosmos-tv-stands",
-        title: { EN: "TV stands — Cosmos shopping center", GR: "Βάσεις τηλεοράσεων — Εμπορικό κέντρο Cosmos" },
-        description: {
-          EN: "TOREO manufactured the metal skeleton and frame for the TV stands of the Cosmos shopping center, in collaboration with HOTEMEDIA.",
-          GR: "Η TOREO κατασκεύασε τον μεταλλικό σκελετό και το πλαίσιο για τις βάσεις τηλεοράσεων του εμπορικού κέντρου Cosmos, σε συνεργασία με τη HOTEMEDIA.",
-        },
-        work: { EN: "Metal skeleton – frame.", GR: "Μεταλλικός σκελετός – πλαίσιο." },
-        photos: [
-          { src: cosmos1563.url, alt: { EN: "Ceiling-suspended four-screen TV stand at Cosmos", GR: "Κρεμαστή βάση τεσσάρων οθονών στο Cosmos" } },
-          { src: cosmos1562.url, alt: { EN: "Ceiling-suspended TV stand, view along the walkway", GR: "Κρεμαστή βάση οθονών, θέα από τον διάδρομο" } },
-          { src: cosmos1561.url, alt: { EN: "Framed TV screen mounted on a column", GR: "Οθόνη σε πλαίσιο πάνω σε κολόνα" } },
-          { src: cosmos1560.url, alt: { EN: "Two framed screens on a column in the food court", GR: "Δύο οθόνες σε πλαίσιο σε κολόνα του χώρου εστίασης" } },
-          { src: cosmos1559.url, alt: { EN: "Framed screens on a column, side view", GR: "Οθόνες σε πλαίσιο σε κολόνα, πλάγια όψη" } },
-        ],
-      },
-    ],
-  },
-  {
     id: "saridis",
     name: "SARIDIS",
     logo: saridisLogo.url,
@@ -193,6 +151,76 @@ export const CLIENTS: Client[] = [
     ],
   },
   {
+    id: "hotemedia",
+    name: "HOTEMEDIA",
+    logo: hotemediaLogo.url,
+    image: cosmos1563.url,
+    imageAlt: { EN: "Ceiling-suspended four-screen TV stand at Cosmos", GR: "Κρεμαστή βάση τεσσάρων οθονών στο Cosmos" },
+    imageCredit: "",
+    website: "https://hotemedia.gr/",
+    category: { EN: "Technology & Commercial", GR: "Τεχνολογία & Εμπορικές λύσεις" },
+    label: { EN: "Technology & Commercial Solutions", GR: "Τεχνολογία & Εμπορικές λύσεις" },
+    description: {
+      EN: "TOREO collaborated with HOTEMEDIA on the manufacture of TV stands for the Cosmos shopping center.",
+      GR: "Η TOREO συνεργάστηκε με τη HOTEMEDIA στην κατασκευή βάσεων τηλεοράσεων για το εμπορικό κέντρο Cosmos.",
+    },
+    delivered: {
+      EN: "TV stands for the Cosmos shopping center.",
+      GR: "Βάσεις τηλεοράσεων για το εμπορικό κέντρο Cosmos.",
+    },
+    services: [
+      { EN: "Custom manufacturing", GR: "Εξατομικευμένη κατασκευή" },
+      { EN: "TV stands", GR: "Βάσεις τηλεοράσεων" },
+    ],
+    status: null,
+    projects: [
+      {
+        id: "cosmos-tv-stands",
+        title: { EN: "TV stands — Cosmos shopping center", GR: "Βάσεις τηλεοράσεων — Εμπορικό κέντρο Cosmos" },
+        description: {
+          EN: "TOREO manufactured the metal skeleton and frame for the TV stands of the Cosmos shopping center, in collaboration with HOTEMEDIA.",
+          GR: "Η TOREO κατασκεύασε τον μεταλλικό σκελετό και το πλαίσιο για τις βάσεις τηλεοράσεων του εμπορικού κέντρου Cosmos, σε συνεργασία με τη HOTEMEDIA.",
+        },
+        work: { EN: "Metal skeleton – frame.", GR: "Μεταλλικός σκελετός – πλαίσιο." },
+        photos: [
+          { src: cosmos1563.url, alt: { EN: "Ceiling-suspended four-screen TV stand at Cosmos", GR: "Κρεμαστή βάση τεσσάρων οθονών στο Cosmos" } },
+          { src: cosmos1562.url, alt: { EN: "Ceiling-suspended TV stand, view along the walkway", GR: "Κρεμαστή βάση οθονών, θέα από τον διάδρομο" } },
+          { src: cosmos1561.url, alt: { EN: "Framed TV screen mounted on a column", GR: "Οθόνη σε πλαίσιο πάνω σε κολόνα" } },
+          { src: cosmos1560.url, alt: { EN: "Two framed screens on a column in the food court", GR: "Δύο οθόνες σε πλαίσιο σε κολόνα του χώρου εστίασης" } },
+          { src: cosmos1559.url, alt: { EN: "Framed screens on a column, side view", GR: "Οθόνες σε πλαίσιο σε κολόνα, πλάγια όψη" } },
+        ],
+      },
+    ],
+  },
+  {
+    id: "iegroup",
+    name: "Intelligent Entertainment",
+    logo: iegroupLogo.url,
+    // No project photo yet: the official logo doubles as the banner.
+    image: iegroupLogo.url,
+    imageFit: "contain",
+    imageAlt: { EN: "Intelligent Entertainment logo", GR: "Λογότυπο Intelligent Entertainment" },
+    imageCredit: "Logo: iegroup.gr",
+    website: "https://www.iegroup.gr/",
+    location: { EN: "Thessaloniki, Greece", GR: "Θεσσαλονίκη, Ελλάδα" },
+    category: { EN: "Entertainment & Leisure", GR: "Ψυχαγωγία & Αναψυχή" },
+    label: { EN: "Metal Fabrication Collaboration", GR: "Συνεργασία μεταλλικών κατασκευών" },
+    description: {
+      EN: "We collaborated with Intelligent Entertainment on the metal fabrication of two entertainment installations: the Escape Arcade and the Bird Cage.",
+      GR: "Συνεργαστήκαμε με την Intelligent Entertainment στις μεταλλικές κατασκευές για δύο εγκαταστάσεις ψυχαγωγίας: το Escape Arcade και το Bird Cage.",
+    },
+    delivered: {
+      EN: "Laser-cut and bent metal parts for the Escape Arcade, and a large custom metal cage (Bird Cage).",
+      GR: "Μεταλλικά εξαρτήματα από κοπή laser και διαμόρφωση για το Escape Arcade, και ένα μεγάλο εξατομικευμένο μεταλλικό κλουβί (Bird Cage).",
+    },
+    services: [
+      { EN: "Laser cutting", GR: "Κοπή laser" },
+      { EN: "Sheet metal bending", GR: "Διαμόρφωση λαμαρίνας" },
+      { EN: "Custom metal fabrication", GR: "Εξατομικευμένη μεταλλική κατασκευή" },
+    ],
+    status: null,
+  },
+  {
     id: "kartvolan",
     name: "Kart Volan",
     logo: kartvolanLogo.url,
@@ -241,34 +269,6 @@ export const CLIENTS: Client[] = [
     },
     services: [
       { EN: "Design", GR: "Σχεδιασμός" },
-      { EN: "Custom metal fabrication", GR: "Εξατομικευμένη μεταλλική κατασκευή" },
-    ],
-    status: null,
-  },
-  {
-    id: "iegroup",
-    name: "Intelligent Entertainment",
-    logo: iegroupLogo.url,
-    // No project photo yet: the official logo doubles as the banner.
-    image: iegroupLogo.url,
-    imageFit: "contain",
-    imageAlt: { EN: "Intelligent Entertainment logo", GR: "Λογότυπο Intelligent Entertainment" },
-    imageCredit: "Logo: iegroup.gr",
-    website: "https://www.iegroup.gr/",
-    location: { EN: "Thessaloniki, Greece", GR: "Θεσσαλονίκη, Ελλάδα" },
-    category: { EN: "Entertainment & Leisure", GR: "Ψυχαγωγία & Αναψυχή" },
-    label: { EN: "Metal Fabrication Collaboration", GR: "Συνεργασία μεταλλικών κατασκευών" },
-    description: {
-      EN: "We collaborated with Intelligent Entertainment on the metal fabrication of two entertainment installations: the Escape Arcade and the Bird Cage.",
-      GR: "Συνεργαστήκαμε με την Intelligent Entertainment στις μεταλλικές κατασκευές για δύο εγκαταστάσεις ψυχαγωγίας: το Escape Arcade και το Bird Cage.",
-    },
-    delivered: {
-      EN: "Laser-cut and bent metal parts for the Escape Arcade, and a large custom metal cage (Bird Cage).",
-      GR: "Μεταλλικά εξαρτήματα από κοπή laser και διαμόρφωση για το Escape Arcade, και ένα μεγάλο εξατομικευμένο μεταλλικό κλουβί (Bird Cage).",
-    },
-    services: [
-      { EN: "Laser cutting", GR: "Κοπή laser" },
-      { EN: "Sheet metal bending", GR: "Διαμόρφωση λαμαρίνας" },
       { EN: "Custom metal fabrication", GR: "Εξατομικευμένη μεταλλική κατασκευή" },
     ],
     status: null,

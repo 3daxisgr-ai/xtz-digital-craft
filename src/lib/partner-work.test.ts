@@ -3,6 +3,11 @@ import { CLIENTS } from "@/components/xtz/clients";
 import { matchesWorkFilter, partnerWork, workFilters, workSchema } from "./partner-work";
 
 describe("partner portfolio data rules", () => {
+  it("keeps partners in the owner's requested display order", () => {
+    const order = ["metlen", "saridis", "hotemedia", "iegroup", "kartvolan", "thecutman"];
+    expect(CLIENTS.map((client) => client.id)).toEqual(order);
+    expect(partnerWork().map((work) => work.client.id)).toEqual(order);
+  });
   it("shows every partner from the shared catalog without duplicating its data", () => {
     expect(new Set(partnerWork().map((w) => w.client.id))).toEqual(new Set(CLIENTS.map((c) => c.id)));
     for (const work of partnerWork()) expect(CLIENTS).toContain(work.client);
