@@ -38,12 +38,22 @@ describe("partner portfolio data rules", () => {
     expect(client.imageAlt).toEqual(cover.alt);
     expect(client.imageCredit).toBe("");
   });
+  it("includes all ten supplied SARIDIS photos in one project with an own-work banner", () => {
+    const client = CLIENTS.find((c) => c.id === "saridis")!;
+    expect(client.projects).toHaveLength(1);
+    const photos = client.projects![0]!.photos;
+    expect(photos).toHaveLength(10);
+    expect(new Set(photos.map((photo) => photo.src)).size).toBe(10);
+    expect(client.image).toBe(photos[0]!.src);
+    expect(client.imageFit).toBeUndefined();
+    expect(client.imageCredit).toBe("");
+  });
   it("uses official contain-fit logos when no TOREO project photo exists", () => {
-    for (const [id, credit] of [["metlen", "Logo: metlen.com"], ["saridis", "Logo: saridis.gr"], ["kartvolan", "Logo: kartvolan.gr"], ["thecutman", ""], ["iegroup", "Logo: iegroup.gr"]] as const) {
+    for (const [id, credit] of [["metlen", "Logo: metlen.com"], ["kartvolan", "Logo: kartvolan.gr"], ["thecutman", ""], ["iegroup", "Logo: iegroup.gr"]] as const) {
       const client = CLIENTS.find((c) => c.id === id)!;
       expect(client.image).toBe(client.logo);
       expect(client.imageFit).toBe("contain");
-      expect(client.imageAlt).toEqual({ EN: `${id === "metlen" ? "METLEN" : id === "saridis" ? "SARIDIS" : id === "kartvolan" ? "Kart Volan" : id === "thecutman" ? "THE CUTMAN" : "Intelligent Entertainment"} logo`, GR: `Λογότυπο ${id === "metlen" ? "METLEN" : id === "saridis" ? "SARIDIS" : id === "kartvolan" ? "Kart Volan" : id === "thecutman" ? "THE CUTMAN" : "Intelligent Entertainment"}` });
+      expect(client.imageAlt).toEqual({ EN: `${id === "metlen" ? "METLEN" : id === "kartvolan" ? "Kart Volan" : id === "thecutman" ? "THE CUTMAN" : "Intelligent Entertainment"} logo`, GR: `Λογότυπο ${id === "metlen" ? "METLEN" : id === "kartvolan" ? "Kart Volan" : id === "thecutman" ? "THE CUTMAN" : "Intelligent Entertainment"}` });
       expect(client.imageCredit).toBe(credit);
     }
     expect(CLIENTS.find((c) => c.id === "thecutman")!.plate).toBe("dark");

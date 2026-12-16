@@ -1,6 +1,16 @@
 import metlenLogo from "@/assets/metlen-logo.svg.asset.json";
 import hotemediaLogo from "@/assets/hotemedia-logo.svg.asset.json";
 import saridisLogo from "@/assets/saridis-logo.png.asset.json";
+import saridis1829 from "@/assets/saridis-component-1829.webp.asset.json";
+import saridis1830 from "@/assets/saridis-component-1830.webp.asset.json";
+import saridis1831 from "@/assets/saridis-component-1831.webp.asset.json";
+import saridis1832 from "@/assets/saridis-component-1832.webp.asset.json";
+import saridis1833 from "@/assets/saridis-component-1833.webp.asset.json";
+import saridis1835 from "@/assets/saridis-component-1835.webp.asset.json";
+import saridis1836 from "@/assets/saridis-component-1836.webp.asset.json";
+import saridis1838 from "@/assets/saridis-component-1838.webp.asset.json";
+import saridis1826 from "@/assets/saridis-component-1826.webp.asset.json";
+import saridis1828 from "@/assets/saridis-component-1828.webp.asset.json";
 import cosmos1563 from "@/assets/hotemedia-cosmos-1563.jpg.asset.json";
 import cosmos1562 from "@/assets/hotemedia-cosmos-1562.jpg.asset.json";
 import cosmos1561 from "@/assets/hotemedia-cosmos-1561.jpg.asset.json";
@@ -132,10 +142,9 @@ export const CLIENTS: Client[] = [
     id: "saridis",
     name: "SARIDIS",
     logo: saridisLogo.url,
-    image: saridisLogo.url,
-    imageFit: "contain",
-    imageAlt: { EN: "SARIDIS logo", GR: "Λογότυπο SARIDIS" },
-    imageCredit: "Logo: saridis.gr",
+    image: saridis1829.url,
+    imageAlt: { EN: "Custom component installed in a SARIDIS refrigeration unit", GR: "Εξειδικευμένο εξάρτημα τοποθετημένο σε ψυκτική μονάδα SARIDIS" },
+    imageCredit: "",
     website: "https://saridis.gr/",
     location: { EN: "Kavallari, Thessaloniki, Greece", GR: "Καβαλλάρι, Θεσσαλονίκη, Ελλάδα" },
     category: { EN: "Professional Equipment", GR: "Επαγγελματικός εξοπλισμός" },
@@ -153,6 +162,32 @@ export const CLIENTS: Client[] = [
       { EN: "3D printing", GR: "Τρισδιάστατη εκτύπωση" },
     ],
     status: null,
+    projects: [
+      {
+        id: "refrigeration-components",
+        title: { EN: "Custom components for refrigeration units", GR: "Εξειδικευμένα εξαρτήματα για ψυκτικές μονάδες" },
+        description: {
+          EN: "TOREO collaborated with SARIDIS on the design and 3D printing of custom components for refrigeration units.",
+          GR: "Συνεργασία με τη SARIDIS για τον σχεδιασμό και την κατασκευή εξειδικευμένων εξαρτημάτων μέσω τρισδιάστατης εκτύπωσης για ψυκτικές μονάδες.",
+        },
+        work: {
+          EN: "Custom 3D-printed components for refrigeration units.",
+          GR: "Εξειδικευμένα εξαρτήματα τρισδιάστατης εκτύπωσης για ψυκτικές μονάδες.",
+        },
+        photos: [
+          { src: saridis1829.url, alt: { EN: "SARIDIS refrigeration unit — component detail 1", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 1" } },
+          { src: saridis1830.url, alt: { EN: "SARIDIS refrigeration unit — component detail 2", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 2" } },
+          { src: saridis1831.url, alt: { EN: "SARIDIS refrigeration unit — component detail 3", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 3" } },
+          { src: saridis1832.url, alt: { EN: "SARIDIS refrigeration unit — component detail 4", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 4" } },
+          { src: saridis1833.url, alt: { EN: "SARIDIS refrigeration unit — component detail 5", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 5" } },
+          { src: saridis1835.url, alt: { EN: "SARIDIS refrigeration unit — component detail 6", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 6" } },
+          { src: saridis1836.url, alt: { EN: "SARIDIS refrigeration unit — component detail 7", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 7" } },
+          { src: saridis1838.url, alt: { EN: "SARIDIS refrigeration unit — component detail 8", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 8" } },
+          { src: saridis1826.url, alt: { EN: "SARIDIS refrigeration unit — component detail 9", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 9" } },
+          { src: saridis1828.url, alt: { EN: "SARIDIS refrigeration unit — component detail 10", GR: "Ψυκτική μονάδα SARIDIS — λεπτομέρεια εξαρτήματος 10" } },
+        ],
+      },
+    ],
   },
   {
     id: "kartvolan",
