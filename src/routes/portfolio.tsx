@@ -8,7 +8,7 @@ import { LogoPlate } from "@/components/xtz/LogoPlate";
 import { PartnerDialog } from "@/components/xtz/PartnerDialog";
 import { useI18n } from "@/components/xtz/i18n";
 import { photoProps } from "@/lib/photo";
-import { matchesWorkFilter, partnerWork, workFilters, workSchema } from "@/lib/partner-work";
+import { partnerWork, workSchema } from "@/lib/partner-work";
 
 const title = "Έργα & συνεργάτες — TOREO | Κατασκευές στη Θεσσαλονίκη";
 const description = "Πραγματικά έργα της TOREO για τους συνεργάτες μας: εξατομικευμένες μεταλλικές κατασκευές, κοπή laser, διαμόρφωση λαμαρίνας και 3D εκτύπωση.";
@@ -30,9 +30,8 @@ export const Route = createFileRoute("/portfolio")({
 function PortfolioPage() {
   const { lang } = useI18n();
   const L = lang === "GR" ? "GR" : "EN";
-  const [filter, setFilter] = useState("");
   const [active, setActive] = useState<Client | null>(null);
-  const work = partnerWork().filter((w) => matchesWorkFilter(w.client, filter));
+  const work = partnerWork();
   const cta = <Link to="/start" className="inline-flex min-h-11 items-center justify-center gap-3 border border-primary/50 bg-primary/10 px-5 py-4 font-mono text-xs tracking-widest text-primary transition-colors hover:bg-primary/20">Upload CAD &amp; request a quote <ArrowUpRight className="size-4 shrink-0" /></Link>;
 
   return <div className="min-h-dvh bg-background text-foreground">
@@ -54,10 +53,6 @@ function PortfolioPage() {
         </div>
       </section>
       <section aria-label={L === "GR" ? "Έργα συνεργατών" : "Partner work"}>
-        <div role="group" aria-label={L === "GR" ? "Φίλτρα έργων" : "Work filters"} className="mb-8 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setFilter("")} aria-pressed={!filter} className={`min-h-11 rounded-full border px-4 py-2 text-sm ${!filter ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>{L === "GR" ? "Όλα" : "All"}</button>
-          {workFilters().map((label) => <button key={label.EN} type="button" aria-pressed={filter === label.EN} onClick={() => setFilter(label.EN)} className={`min-h-11 rounded-full border px-4 py-2 text-sm ${filter === label.EN ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50"}`}>{label[L]}</button>)}
-        </div>
         <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3" data-testid="partner-work-grid">
           {work.map(({ id, client, project }) => {
             const cover = project?.photos[0];
