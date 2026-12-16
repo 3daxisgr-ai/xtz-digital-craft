@@ -45,7 +45,7 @@ describe("partner portfolio data rules", () => {
     expect(photos).toHaveLength(10);
     expect(new Set(photos.map((photo) => photo.src)).size).toBe(10);
     expect(client.image).toBe(client.projects![0]!.cover!.src);
-    expect(client.image).toContain("saridis-refrigeration-banner.webp");
+    expect(client.image).toContain("saridis-mounted-component-banner.webp");
     expect(client.imageFit).toBeUndefined();
     expect(client.imageCredit).toBe("");
   });

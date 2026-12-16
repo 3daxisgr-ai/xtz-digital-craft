@@ -1,6 +1,6 @@
 import metlenLogo from "@/assets/metlen-logo.svg.asset.json";
 import hotemediaLogo from "@/assets/hotemedia-logo.svg.asset.json";
-import saridisBanner from "@/assets/saridis-refrigeration-banner.webp.asset.json";
+import saridisBanner from "@/assets/saridis-mounted-component-banner.webp.asset.json";
 import saridisLogo from "@/assets/saridis-logo.png.asset.json";
 import saridis1829 from "@/assets/saridis-component-1829.webp.asset.json";
 import saridis1830 from "@/assets/saridis-component-1830.webp.asset.json";

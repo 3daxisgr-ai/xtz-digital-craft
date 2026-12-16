@@ -2,6 +2,7 @@
 type Photo = { src: string; width: number; height: number; smallSrc?: string };
 
 const PHOTOS: Record<string, Photo> = {
+  "/__l5e/assets-v1/933874ca-5c57-4d22-b541-12076952d728/saridis-mounted-component-banner.webp": {"src": "/__l5e/assets-v1/933874ca-5c57-4d22-b541-12076952d728/saridis-mounted-component-banner.webp", "width": 1200, "height": 1600, "smallSrc": "/__l5e/assets-v1/c462ddde-5e36-4d3a-8c30-bfbc815bc3ae/saridis-mounted-component-banner-640.webp"},
   "/__l5e/assets-v1/37362750-ca56-4499-a73d-27d6eeddb562/saridis-refrigeration-banner.webp": {"src": "/__l5e/assets-v1/37362750-ca56-4499-a73d-27d6eeddb562/saridis-refrigeration-banner.webp", "width": 1200, "height": 1600, "smallSrc": "/__l5e/assets-v1/ac6d011d-576e-476a-a0e7-bb8f8473ec57/saridis-refrigeration-banner-640.webp"},
   "/__l5e/assets-v1/b9723b96-ac81-4384-a8ce-edcbf8369d15/saridis-component-1829.webp": {"src": "/__l5e/assets-v1/b9723b96-ac81-4384-a8ce-edcbf8369d15/saridis-component-1829.webp", "width": 1200, "height": 1600, "smallSrc": "/__l5e/assets-v1/b241560b-6c81-43d3-9326-d02a50ea0d1a/saridis-component-1829-640.webp"},
   "/__l5e/assets-v1/4a653fed-e387-4ed8-ab77-dee078edd140/saridis-component-1830.webp": {"src": "/__l5e/assets-v1/4a653fed-e387-4ed8-ab77-dee078edd140/saridis-component-1830.webp", "width": 1200, "height": 1600, "smallSrc": "/__l5e/assets-v1/b55d9ff1-b87c-45dd-850b-7a4fe49675ee/saridis-component-1830-640.webp"},
