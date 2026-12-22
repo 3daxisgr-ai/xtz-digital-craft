@@ -21,6 +21,7 @@ import { Route as EquipmentRouteImport } from './routes/equipment'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ForumRouteImport } from './routes/forum'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as OfferResponseRouteImport } from './routes/offer-response'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as RapidPrototypingRouteImport } from './routes/rapid-prototyping'
@@ -110,6 +111,11 @@ const ForumRoute = ForumRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfferResponseRoute = OfferResponseRouteImport.update({
+  id: '/offer-response',
+  path: '/offer-response',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalRoute = PortalRouteImport.update({
@@ -281,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/forum': typeof ForumRoute
   '/mcp': typeof McpRoute
+  '/offer-response': typeof OfferResponseRoute
   '/portal': typeof PortalRouteWithChildren
   '/portfolio': typeof PortfolioRoute
   '/rapid-prototyping': typeof RapidPrototypingRoute
@@ -325,6 +332,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/forum': typeof ForumRoute
   '/mcp': typeof McpRoute
+  '/offer-response': typeof OfferResponseRoute
   '/portal': typeof PortalRouteWithChildren
   '/portfolio': typeof PortfolioRoute
   '/rapid-prototyping': typeof RapidPrototypingRoute
@@ -370,6 +378,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/forum': typeof ForumRoute
   '/mcp': typeof McpRoute
+  '/offer-response': typeof OfferResponseRoute
   '/portal': typeof PortalRouteWithChildren
   '/portfolio': typeof PortfolioRoute
   '/rapid-prototyping': typeof RapidPrototypingRoute
@@ -416,6 +425,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forum'
     | '/mcp'
+    | '/offer-response'
     | '/portal'
     | '/portfolio'
     | '/rapid-prototyping'
@@ -460,6 +470,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forum'
     | '/mcp'
+    | '/offer-response'
     | '/portal'
     | '/portfolio'
     | '/rapid-prototyping'
@@ -504,6 +515,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forum'
     | '/mcp'
+    | '/offer-response'
     | '/portal'
     | '/portfolio'
     | '/rapid-prototyping'
@@ -549,6 +561,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   ForumRoute: typeof ForumRoute
   McpRoute: typeof McpRoute
+  OfferResponseRoute: typeof OfferResponseRoute
   PortalRoute: typeof PortalRouteWithChildren
   PortfolioRoute: typeof PortfolioRoute
   RapidPrototypingRoute: typeof RapidPrototypingRoute
@@ -664,6 +677,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offer-response': {
+      id: '/offer-response'
+      path: '/offer-response'
+      fullPath: '/offer-response'
+      preLoaderRoute: typeof OfferResponseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal': {
@@ -903,6 +923,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   ForumRoute: ForumRoute,
   McpRoute: McpRoute,
+  OfferResponseRoute: OfferResponseRoute,
   PortalRoute: PortalRouteWithChildren,
   PortfolioRoute: PortfolioRoute,
   RapidPrototypingRoute: RapidPrototypingRoute,

@@ -66,3 +66,8 @@ describe("smtp", () => {
     expect(() => assertAllowedSmtp("EHLO toreo.gr")).not.toThrow();
   });
 });
+
+it("keeps valid unpadded base64 tails instead of truncating attachments",()=>{
+ const raw='Content-Type: multipart/mixed; boundary="B"\r\n\r\n--B\r\nContent-Type: application/pdf\r\nContent-Disposition: attachment; filename="x.pdf"\r\nContent-Transfer-Encoding: base64\r\n\r\nJVBERi0xLjQ\r\n--B--';
+ expect(parseMessage(enc(raw)).attachments[0].bytes).toBe(8);
+});

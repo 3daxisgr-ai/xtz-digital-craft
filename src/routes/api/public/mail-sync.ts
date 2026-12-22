@@ -58,28 +58,22 @@ export const Route = createFileRoute("/api/public/mail-sync")({
           return json({ error: "invalid_body" }, 400);
         }
 
+        if (parsed.mode === "live") {
+          const { runIntakeAndMirror } = await import("@/lib/mail-sync/site.server");
+          const { runAutomations } = await import("@/lib/automation/runner.server");
+          const { recordHealth } = await import("@/lib/health.server");
+          const intake = await runIntakeAndMirror({ trigger: "cron" });
+          if (intake.busy) return json({ ok: false, busy: true }, 429);
+          const automation = await runAutomations();
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          await (supabaseAdmin as any).rpc("mail_sync_prune_runs");
+          await recordHealth("jobs", automation.ok, automation.error);
+          return json({ ok: intake.ok, runId: intake.runId, counts: intake.counts, pending: intake.pending, automationOk: automation.ok }, intake.ok ? 200 : 500);
+        }
         const { runMailSync } = await import("@/lib/mail-sync/sync.server");
         const r = await runMailSync({ mode: parsed.mode, trigger: "cron" });
         if (r.busy) return json({ ok: false, busy: true }, 429);
-        if (!r.runId) return json({ ok: false, mode: r.mode, error: r.error }, 409);
-        return json(
-          {
-            ok: r.ok,
-            mode: r.mode,
-            runId: r.runId,
-            transport: r.transport,
-            counts: r.counts,
-            folders: r.folders.map((f) => ({
-              kind: f.kind,
-              exists: f.exists,
-              pending: f.pending,
-              taken: f.taken,
-            })),
-            schemaOk: r.schemaProblems.length === 0,
-            error: r.error,
-          },
-          r.ok ? 200 : 500,
-        );
+        return json({ ok: r.ok, mode: r.mode, runId: r.runId, counts: r.counts }, r.ok ? 200 : 500);
       },
     },
   },

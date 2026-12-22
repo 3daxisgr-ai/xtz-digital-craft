@@ -1,3 +1,4 @@
+import { Honeypot } from "@/components/xtz/Honeypot";
 import { toast } from "sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
@@ -58,6 +59,7 @@ const schema = z.object({
 });
 
 function QuotePage() {
+  const [website, setWebsite] = useState("");
   const { lang } = useI18n();
   const isGR = lang === "GR";
 
@@ -138,6 +140,7 @@ function QuotePage() {
       const res = await submitForm({
         data: {
           source: "3d-printing-quote",
+          website,
           name: data.name,
           email: data.email,
           phone: data.phone,
@@ -350,6 +353,7 @@ function QuotePage() {
             </div>
           ) : (
             <form onSubmit={onSubmit} className="grid lg:grid-cols-[1.4fr_1fr] gap-6">
+            <Honeypot value={website} onChange={setWebsite} />
               {/* Left: file + choices */}
               <div className="glass-panel grain p-8 md:p-10 space-y-10">
                 {/* Upload */}

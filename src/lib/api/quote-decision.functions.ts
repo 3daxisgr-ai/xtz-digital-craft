@@ -25,6 +25,12 @@ export const acceptQuote = createServerFn({ method: "POST" })
       .from("orders").select("*").eq("order_code", data.order_code).single();
     if (e0 || !order) throw new Error("Order not found");
 
+    if (data.send_email) {
+      const { data: approved } = await supabaseAdmin.from("admin_documents").select("pdf_sha256,approved_pdf_sha256,approved_at,fields,status").eq("order_id",order.id).eq("doc_type","offer").eq("status","sent").order("created_at",{ascending:false}).limit(1);
+      const d=approved?.[0];
+      if (!d || !d.approved_at || d.pdf_sha256 !== d.approved_pdf_sha256)
+        throw new Error("Στείλτε πρώτα την εγκεκριμένη προσφορά από Προσφορές → Έγκριση & αποστολή.");
+    }
     const patch: any = {
       status: "awaiting_approval",
       quote_price: data.accepted_price,

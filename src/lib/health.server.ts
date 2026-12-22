@@ -17,13 +17,9 @@ export async function getHealthRows(): Promise<HealthRow[]> {
 export async function recordHealth(component: Component, ok: boolean, error?: string | null) {
   try {
     const client = await db();
-    const { data: prev } = await client.from("system_health").select("*").eq("component", component).maybeSingle();
-    if (!prev) return;
-    const { patch, alert } = healthTransition(prev as HealthRow, ok, error ?? null, Date.now());
-    await client
-      .from("system_health")
-      .update({ ...patch, updated_at: new Date().toISOString() })
-      .eq("component", component);
+    const { data, error: updateError } = await client.rpc("update_system_health", { _component: component, _ok: ok, _error: error ?? null });
+    if (updateError) throw updateError;
+    const alert = data?.alert as "failure" | "recovery" | null;
     if (!alert) return;
     const t = HEALTH_TEXT[component];
     const { notifyOwner } = await import("./owner-alert.server");
@@ -35,7 +31,6 @@ export async function recordHealth(component: Component, ok: boolean, error?: st
             kind: "system",
             link: "/admin",
             push: true,
-            noEmail: component === "email",
           }
         : {
             title: `Αποκαταστάθηκε: ${t.name}`,

@@ -763,12 +763,15 @@ async function runAnalysisV2(
 export const runQuoteAnalysis = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(3).max(40), email: z.string().email() }).parse(d))
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("public_ai");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin.from("orders")
       .select("id, order_code, customer_email, service, material, message, quantity, metadata, created_at").eq("order_code", data.order_code).maybeSingle();
     if (!order) throw new Error("Order not found");
     if (String(order.customer_email).toLowerCase() !== data.email.toLowerCase()) throw new Error("Not authorized");
 
+    const { customerAnalysis } = await import("@/lib/customer-analysis");
     // Prefer a locked snapshot if any exists for this order (idempotent under refresh/relogin).
     const { data: existing } = await supabaseAdmin.from("project_analyses" as any)
       .select("*").eq("order_id", order.id)
@@ -776,14 +779,14 @@ export const runQuoteAnalysis = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false }).limit(1);
     const cur = (existing ?? [])[0] as any;
     if (cur && cur.locked_until && new Date(cur.locked_until).getTime() > Date.now()) {
-      return { ...cur, from_cache: true };
+      return customerAnalysis(cur);
     }
 
     const { data: files } = await supabaseAdmin.from("order_files").select("*").eq("order_id", order.id).order("created_at").limit(1);
     const meta = ((order as any)?.metadata ?? {}) as any;
     const useType = normalizeUseType(meta.production_mode);
     const materialCode = normalizeMaterialCode((order as any).material);
-    return await runAnalysisV2(order, files?.[0] ?? null, order.service ?? "3d_printing", useType, materialCode);
+    return customerAnalysis(await runAnalysisV2(order, files?.[0] ?? null, order.service ?? "3d_printing", useType, materialCode));
   });
 
 export const getOrderAnalyses = createServerFn({ method: "POST" })
@@ -794,7 +797,8 @@ export const getOrderAnalyses = createServerFn({ method: "POST" })
     if (!order) return [];
     if (String(order.customer_email).toLowerCase() !== data.email.toLowerCase()) return [];
     const { data: rows } = await supabaseAdmin.from("project_analyses" as any).select("*").eq("order_id", order.id).order("created_at", { ascending: false });
-    return rows ?? [];
+    const { customerAnalysis } = await import("@/lib/customer-analysis");
+    return (rows ?? []).map((row: any) => customerAnalysis(row));
   });
 
 // -------- Admin override + readiness check --------

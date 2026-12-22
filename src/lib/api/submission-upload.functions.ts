@@ -10,6 +10,8 @@ export const authorizeSubmissionUpload = createServerFn({ method: "POST" })
     size: z.number().int().positive().max(50 * 1024 * 1024),
   }).strict().parse(input))
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("upload_authorize");
     const extension = data.filename.split(".").pop()?.toLowerCase() ?? "bin";
     if (!/^[a-z0-9]{1,12}$/.test(extension)) throw new Error("Invalid file extension");
     const path = `${data.folder}/${crypto.randomUUID()}.${extension}`;

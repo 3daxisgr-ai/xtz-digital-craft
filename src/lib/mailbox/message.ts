@@ -122,7 +122,10 @@ function decodeTransfer(body: string, encoding: string): Uint8Array {
   const enc = encoding.trim().toLowerCase();
   if (enc === "base64") {
     const clean = body.replace(/[^A-Za-z0-9+/]/g, "");
-    const usable = clean.slice(0, clean.length - (clean.length % 4));
+    // Unpadded valid base64 has two or three characters in its final quartet.
+    // Pad those tails; discard only an incomplete one-character tail from a truncated fetch.
+    const tail = clean.length % 4 === 1 ? clean.slice(0, -1) : clean;
+    const usable = tail.padEnd(Math.ceil(tail.length / 4) * 4, "=");
     try {
       return binaryToBytes(atob(usable));
     } catch {

@@ -30,7 +30,7 @@ async function logAction(action: string, target?: { type?: string; id?: string }
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("admin_activity_log" as any).insert({
-      actor: "admin",
+      actor: (await requireAdmin()).actor,
       action,
       target_type: target?.type ?? null,
       target_id: target?.id ?? null,
@@ -165,6 +165,12 @@ export const panelUpdateOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => updateOrderInput.parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
+    if (data.patch.status === "shipped") {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: shipping } = await supabaseAdmin.from("orders").select("courier,tracking_number").eq("order_code",data.order_code).single();
+      if (!(data.patch.courier ?? shipping?.courier)?.trim() || !(data.patch.tracking_number ?? shipping?.tracking_number)?.trim())
+        throw new Error("Συμπληρώστε μεταφορική και αριθμό αποστολής.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Read previous status so we only email on real transitions.
     const { data: prev } = await supabaseAdmin

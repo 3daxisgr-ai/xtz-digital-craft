@@ -25,3 +25,17 @@
 - [x] Portfolio: shared partner details/fullscreen gallery, catalog-derived work grid/filters/SEO, scroll-loaded eight-project CAD deck; 375/1440 interactions and 320/768/2560/3840 bounds verified, 22 tests and production build passed; not published
 - [x] Remove all public 3D design showcases and showcase-only code/data; retain visitor upload previews
 - [x] Use TOREO project photos or official contain-fit logos for every partner banner; verify cards/dialogs and tests
+
+## Back-office upgrade (not published)
+- [x] Shared server admin guard, personal TOTP sign-in and temporary fallback controls
+- [x] Public request limits, honeypot, file limits and least-privilege repair
+- [x] Site-first mailbox intake, optional Notion mirror, catch-up and run retention
+- [x] Greek Today/navigation, notifications and system health
+- [x] Idempotent workflow, approval-only offers, reminders, acceptance and reviews
+- [x] Focused tests, typecheck/build, browser checks and security review
+
+- [x] Catch-up: 98 messages stored, 16 canonical requests created; repeat runs created none; no customer mail
+- [x] Retention: 7,563 permitted old run records pruned; no business data deleted
+- [x] Verification: 185 tests pass; production build and typecheck pass; 375/1440 admin checks and personal-account aal1 denial pass; security review: no high/critical findings
+- [ ] Owner action: enrol TOTP on personal account; reconnect Notion; publish reviewed code (existing scheduler then uses the upgraded runner)
+- [ ] Live delivery verification waits on owner approval: customer sends/reminders/review requests were tested with mocks only; actual 2FA enrolment left to owner

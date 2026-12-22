@@ -95,6 +95,7 @@ export const adminRetryEmail = createServerFn({ method: "POST" })
       return { ok: false as const, skipped: true as const, error: "A send is already in progress." };
     }
 
+    if (row.email_type === "quote_sent") return {ok:false as const,error:"Οι προσφορές επαναστέλλονται μόνο από Προσφορές, αφού ελεγχθεί το εγκεκριμένο PDF."};
     const payload = row.payload ?? {};
     if (!payload || !payload.to || !payload.subject) {
       return { ok: false as const, error: "Original payload is missing — cannot retry this email." };
@@ -115,7 +116,7 @@ export const adminRetryEmail = createServerFn({ method: "POST" })
     console.log(`[email] retry:start ${JSON.stringify({ id: row.id, attempt: (row.retry_count ?? 0) + 1 })}`);
 
     const { postEmailPayload } = await import("@/lib/email/template.server");
-    const result = await postEmailPayload(payload, "retry");
+    const result = await postEmailPayload(payload, "retry", `toreo-email-${row.id}`);
 
     await sb
       .from("order_emails")

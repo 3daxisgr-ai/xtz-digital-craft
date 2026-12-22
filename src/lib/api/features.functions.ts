@@ -7,7 +7,10 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 async function getUser() {
-  const { supabase } = await import("@/integrations/supabase/client");
+  const { createClient } = await import("@supabase/supabase-js");
+  const supabase = createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const headers = getRequestHeaders();
   const authHeader = headers.get("authorization");
   if (!authHeader) return null;

@@ -3,6 +3,7 @@ import { z } from "zod";
 
 const submissionSchema = z.object({
   source: z.enum(["inquiry", "3d-printing-quote"]),
+  website: z.string().max(300).optional(),
   name: z.string().trim().min(1).max(120),
   surname: z.string().trim().max(120).optional().nullable(),
   email: z.string().trim().email().max(255),
@@ -48,6 +49,10 @@ function rowsHtml(rows: [string, unknown][]) {
 export const submitForm = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => submissionSchema.parse(data))
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("submit_form");
+    await enforceRateLimit("submit_form_email", data.email.toLowerCase());
+    if (data.website?.trim()) throw new Error("Δεν ήταν δυνατή η υποβολή. / Could not submit this request.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let customerEmailError: string | null = null;
 
@@ -293,10 +298,6 @@ export const submitForm = createServerFn({ method: "POST" })
                     { label: "Quantity", value: data.quantity },
                     { label: "Weight (g)", value: data.weight_g },
                     { label: "Print time (h)", value: data.print_hours },
-                    {
-                      label: "Estimated price",
-                      value: data.estimated_price != null ? `€${data.estimated_price.toFixed(2)}` : null,
-                    },
                     { label: "Notes", value: data.message },
                     { label: "Uploaded file", value: data.file_name },
                   ],
@@ -328,7 +329,7 @@ export const submitForm = createServerFn({ method: "POST" })
       const notifBody = [data.service, data.material, data.email].filter(Boolean).join(" · ");
       const { data: notif } = await (supabaseAdmin as any)
         .from("admin_notifications")
-        .insert({ quote_id: quoteId ?? null, title: notifTitle, body: notifBody })
+        .insert({ quote_id: quoteId ?? null, title: notifTitle, body: notifBody, order_code: orderCode })
         .select("*")
         .single();
       try {

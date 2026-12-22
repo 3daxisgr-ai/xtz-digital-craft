@@ -1,3 +1,4 @@
+import { Honeypot } from "@/components/xtz/Honeypot";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -49,6 +50,7 @@ const schema = z.object({
 });
 
 export function InquiryForm() {
+  const [website, setWebsite] = useState("");
   const { t } = useI18n();
   const [sent, setSent] = useState(false);
   const [orderCode, setOrderCode] = useState<string | null>(null);
@@ -109,6 +111,7 @@ export function InquiryForm() {
       const res = await submitForm({
         data: {
           source: "inquiry",
+          website,
           name: data.name,
           surname: data.surname,
           email: data.email,
@@ -191,6 +194,7 @@ export function InquiryForm() {
           </div>
         ) : (
           <form onSubmit={onSubmit} className="glass-panel grain p-8 md:p-12 grid lg:grid-cols-2 gap-x-10 gap-y-8 max-w-5xl">
+            <Honeypot value={website} onChange={setWebsite} />
             <Input name="name" label={t("f.name")} required />
             <Input name="surname" label={t("f.surname")} required />
             <Input name="email" label={t("f.email")} type="email" required />

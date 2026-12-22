@@ -104,6 +104,9 @@ const STATUS_TEMPLATES: Record<string, StatusTemplate> = {
 };
 
 export async function sendStatusEmail(order: any, status: string) {
+  // The approved original PDF is the quote email. A status update must never send
+  // an unapproved price or duplicate that email.
+  if (status === "quote_sent") return;
   const tmpl = STATUS_TEMPLATES[status];
   if (!tmpl || !order?.customer_email) return;
   const { sendBrandedEmail } = await import("@/lib/email/template.server");

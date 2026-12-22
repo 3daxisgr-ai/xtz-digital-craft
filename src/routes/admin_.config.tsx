@@ -1,3 +1,4 @@
+import { SecurityPanel } from "@/components/admin/BackOffice";
 // TOREO AI Factory OS — /admin/config
 // Unified admin configuration surface (Part 5.1 + follow-up).
 // One route file, multiple functional sections (URL-hashable via ?section=).
@@ -493,23 +494,7 @@ function NotificationsSection() {
 }
 
 // ---------- SECURITY ----------
-function SecuritySection() {
-  return (
-    <Panel title="Security & Access">
-      <p className="text-sm text-white/70 mb-3">Admin access is protected by a shared password cookie session (env <code className="text-amber-300">ADMIN_PASSWORD</code>) and per-user Supabase roles (<code className="text-amber-300">has_role(user, 'admin')</code>).</p>
-      <ul className="text-xs text-white/60 space-y-2 list-disc list-inside">
-        <li>Rotate the admin password by updating the <code>ADMIN_PASSWORD</code> secret.</li>
-        <li>Grant a signed-in user admin access by adding a row to <code>user_roles</code> with role <code>admin</code>.</li>
-        <li>All admin activity is logged to <code>admin_activity_log</code> (IP + user agent).</li>
-        <li>Row-Level Security is enforced on every customer-owned table.</li>
-      </ul>
-      <div className="mt-4 flex gap-2">
-        <Link to="/admin" className="border border-white/15 hover:border-white/30 text-xs font-mono px-3 py-2 rounded">Open Orders</Link>
-        <a href="/admin" onClick={(e) => { e.preventDefault(); if (confirm("Sign out of admin?")) location.href = "/admin?signout=1"; }} className="border border-red-400/30 hover:border-red-400 text-red-300 text-xs font-mono px-3 py-2 rounded">Sign out</a>
-      </div>
-    </Panel>
-  );
-}
+function SecuritySection() { return <SecurityPanel />; }
 
 // ---------- SYSTEM ----------
 function SystemSection() {

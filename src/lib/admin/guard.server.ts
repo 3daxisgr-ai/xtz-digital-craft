@@ -78,6 +78,8 @@ async function verifiedUser(): Promise<Pick<GuardFacts, "user" | "isAdmin" | "aa
     const claims = data?.claims as Record<string, unknown> | undefined;
     const sub = typeof claims?.["sub"] === "string" ? (claims["sub"] as string) : null;
     if (error || !sub) return none;
+    const verified = await client.auth.getUser(token);
+    if (verified.error || verified.data.user?.id !== sub) return none;
     // Role is read as the caller (RLS: users see only their own roles), never from the token.
     const { data: role } = await client
       .from("user_roles")

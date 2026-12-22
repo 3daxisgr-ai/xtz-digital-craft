@@ -68,6 +68,11 @@ export const mailSyncRun = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ mode: z.enum(["probe", "dry", "live"]) }).parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
+    if (data.mode === "live") {
+      const { runIntakeAndMirror } = await import("@/lib/mail-sync/site.server");
+      const r = await runIntakeAndMirror({trigger:"admin"});
+      return { ...r, mode:"live", folders:[], items:[], schemaProblems:[], transport:null };
+    }
     const { runMailSync } = await import("@/lib/mail-sync/sync.server");
     return runMailSync({ mode: data.mode, trigger: "admin" });
   });

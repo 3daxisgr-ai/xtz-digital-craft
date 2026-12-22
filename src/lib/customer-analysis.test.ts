@@ -1,0 +1,2 @@
+import {expect,it} from "vitest";import {customerAnalysis} from "./customer-analysis";
+it("never returns costs, margins, raw AI output or internal notes",()=>{const r=customerAnalysis({id:"1",quote_price_eur:50,locked_until:null,created_at:"today",internal_cost_eur:20,margin_pct:60,raw:{secret:"hidden"},internal_notes:"private"});expect(r).toEqual({id:"1",quote_price_eur:50,locked_until:null,created_at:"today"});});

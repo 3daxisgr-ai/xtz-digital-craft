@@ -1,48 +1,35 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
 import { z } from "zod";
-
-type AdminSession = { authed?: boolean; ts?: number };
-
-function getSessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return {
-    password,
-    name: "skg3d_admin",
-    maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" },
-  };
-}
+import { requireAdmin as sharedRequireAdmin } from "@/lib/admin/guard.server";
 
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ password: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
-    const expected = process.env.ADMIN_PASSWORD;
-    if (!expected) throw new Error("Admin password not configured");
-    if (data.password !== expected) {
-      await new Promise((r) => setTimeout(r, 400));
-      return { ok: false as const };
-    }
-    const session = await useSession<AdminSession>(getSessionConfig());
-    await session.update({ authed: true, ts: Date.now() });
-    return { ok: true as const };
+    const { loginWithFallback } = await import("@/lib/admin/guard.server");
+    return loginWithFallback(data.password);
   });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
-  const session = await useSession<AdminSession>(getSessionConfig());
-  await session.clear();
+  const { logoutFallback } = await import("@/lib/admin/guard.server");
+  await logoutFallback();
   return { ok: true };
 });
 
 export const adminCheck = createServerFn({ method: "GET" }).handler(async () => {
-  const session = await useSession<AdminSession>(getSessionConfig());
-  return { authed: !!session.data.authed };
+  const { adminAccess } = await import("@/lib/admin/guard.server");
+  const { decision, facts } = await adminAccess();
+  return {
+    authed: decision.ok,
+    via: decision.ok ? decision.via : null,
+    needsMfa: !!facts.user && facts.isAdmin && facts.aal !== "aal2",
+    isAdmin: facts.isAdmin,
+    fallbackEnabled: facts.fallbackEnabled && facts.passwordConfigured,
+  };
 });
 
+/** Existing list functions return their signed-out DTO rather than throwing. */
 async function requireAdmin() {
-  const session = await useSession<AdminSession>(getSessionConfig());
-  return !!session.data.authed;
+  try { await sharedRequireAdmin(); return true; } catch { return false; }
 }
 
 export const adminListQuotes = createServerFn({ method: "GET" }).handler(async () => {

@@ -211,6 +211,7 @@ export function brandedEmailText(p: BrandedEmailParams): string {
 export async function postEmailPayload(
   payload: Record<string, unknown>,
   logPrefix: "send" | "retry" = "send",
+  idempotencyKey?: string,
 ): Promise<{ ok: boolean; error?: string; messageId?: string; status?: number; body?: string }> {
   const { resolveEmailConfig, emailLog, emailError, maskEmail, EMAIL_GATEWAY_URL } = await import(
     "@/lib/email/config.server"
@@ -234,6 +235,7 @@ export async function postEmailPayload(
         "Content-Type": "application/json",
         Authorization: `Bearer ${cfg.lovableKey}`,
         "X-Connection-Api-Key": cfg.resendKey,
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
       body: JSON.stringify(payload),
     });
@@ -286,6 +288,7 @@ export async function sendBrandedEmail(opts: {
   context?: import("@/lib/email/log.server").EmailLogContext;
   /** Owner alerts about a broken component must not feed the health check they report on. */
   skipHealth?: boolean;
+  idempotencyKey?: string;
 }): Promise<{ ok: boolean; error?: string; messageId?: string; status?: number }> {
   const { resolveEmailConfig, emailLog, emailError, maskEmail } = await import(
     "@/lib/email/config.server"
@@ -332,7 +335,7 @@ export async function sendBrandedEmail(opts: {
   };
 
   const logId = await beginEmailLog(payload as any, opts.context);
-  const result = await postEmailPayload(payload, "send");
+  const result = await postEmailPayload(payload, "send", opts.idempotencyKey);
   await completeEmailLog(logId, result);
   if (!opts.skipHealth) await noteEmailHealth(result.ok, result.error, result.status);
 

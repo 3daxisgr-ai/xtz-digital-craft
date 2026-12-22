@@ -56,6 +56,7 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           approved_pdf_sha256: string | null
+          automation_key: string | null
           created_at: string
           customer_email: string | null
           customer_name: string | null
@@ -71,6 +72,7 @@ export type Database = {
           pdf_generated_at: string | null
           pdf_path: string | null
           pdf_sha256: string | null
+          price_missing: boolean
           recipient: string | null
           send_attempts: number
           sent_at: string | null
@@ -82,6 +84,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           approved_pdf_sha256?: string | null
+          automation_key?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name?: string | null
@@ -97,6 +100,7 @@ export type Database = {
           pdf_generated_at?: string | null
           pdf_path?: string | null
           pdf_sha256?: string | null
+          price_missing?: boolean
           recipient?: string | null
           send_attempts?: number
           sent_at?: string | null
@@ -107,6 +111,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           approved_pdf_sha256?: string | null
+          automation_key?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name?: string | null
@@ -122,6 +127,7 @@ export type Database = {
           pdf_generated_at?: string | null
           pdf_path?: string | null
           pdf_sha256?: string | null
+          price_missing?: boolean
           recipient?: string | null
           send_attempts?: number
           sent_at?: string | null
@@ -860,6 +866,7 @@ export type Database = {
           from_name: string | null
           id: string
           in_reply_to: string | null
+          match_headers: NonNullable<Json>
           match_reason: string | null
           message_id: string
           notion_log_page_id: string | null
@@ -889,6 +896,7 @@ export type Database = {
           from_name?: string | null
           id?: string
           in_reply_to?: string | null
+          match_headers?: NonNullable<Json>
           match_reason?: string | null
           message_id: string
           notion_log_page_id?: string | null
@@ -917,6 +925,7 @@ export type Database = {
           from_name?: string | null
           id?: string
           in_reply_to?: string | null
+          match_headers?: NonNullable<Json>
           match_reason?: string | null
           message_id?: string
           notion_log_page_id?: string | null
@@ -972,6 +981,8 @@ export type Database = {
       }
       mail_sync_requests: {
         Row: {
+          classification: string | null
+          classification_reason: string | null
           created_at: string
           customer_email: string | null
           customer_name: string | null
@@ -981,6 +992,7 @@ export type Database = {
           last_reply_at: string | null
           notion_claim_until: string | null
           notion_page_id: string | null
+          order_check: string | null
           order_code: string
           order_id: string | null
           received_at: string | null
@@ -993,6 +1005,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          classification?: string | null
+          classification_reason?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name?: string | null
@@ -1002,6 +1016,7 @@ export type Database = {
           last_reply_at?: string | null
           notion_claim_until?: string | null
           notion_page_id?: string | null
+          order_check?: string | null
           order_code: string
           order_id?: string | null
           received_at?: string | null
@@ -1013,6 +1028,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          classification?: string | null
+          classification_reason?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name?: string | null
@@ -1022,6 +1039,7 @@ export type Database = {
           last_reply_at?: string | null
           notion_claim_until?: string | null
           notion_page_id?: string | null
+          order_check?: string | null
           order_code?: string
           order_id?: string | null
           received_at?: string | null
@@ -2383,6 +2401,7 @@ export type Database = {
           created_at: string
           currency: string
           customer_message: string | null
+          decision_origin: string
           decline_reason_code: string | null
           decline_reason_text: string | null
           delivery_time: string | null
@@ -2405,6 +2424,7 @@ export type Database = {
           created_at?: string
           currency?: string
           customer_message?: string | null
+          decision_origin?: string
           decline_reason_code?: string | null
           decline_reason_text?: string | null
           delivery_time?: string | null
@@ -2426,6 +2446,7 @@ export type Database = {
           created_at?: string
           currency?: string
           customer_message?: string | null
+          decision_origin?: string
           decline_reason_code?: string | null
           decline_reason_text?: string | null
           delivery_time?: string | null
@@ -3169,6 +3190,23 @@ export type Database = {
     }
     Functions: {
       allocate_order_code: { Args: Record<PropertyKey, never>; Returns: string }
+      automation_candidates: {
+        Args: { _automation: string }
+        Returns: {
+          data: Json
+        }[]
+      }
+      back_office_today: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          detail: string
+          kind: string
+          link: string
+          order_code: string
+          priority: number
+          title: string
+        }[]
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -3233,6 +3271,10 @@ export type Database = {
           seq: number
         }[]
       }
+      order_from_email_request: {
+        Args: { _request_id: string }
+        Returns: string
+      }
       rate_limit_hit: {
         Args: {
           _bucket: string
@@ -3254,6 +3296,14 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      respond_to_offer: {
+        Args: { _decision: string; _note?: string; _token_hash: string }
+        Returns: Json
+      }
+      update_system_health: {
+        Args: { _component: string; _error?: string; _ok: boolean }
+        Returns: Json
       }
     }
     Enums: {

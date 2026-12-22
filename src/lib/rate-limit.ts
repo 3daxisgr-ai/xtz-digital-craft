@@ -57,6 +57,7 @@ export async function checkLimit(
   increment = true,
 ): Promise<LimitResult> {
   const l = LIMITS[name];
+  const outage = { allowed: !name.startsWith("admin_login"), retryAfter: name.startsWith("admin_login") ? 60 : 0 };
   try {
     const { data, error } = await rpc("rate_limit_hit", {
       _bucket: name,
@@ -65,14 +66,14 @@ export async function checkLimit(
       _max: l.max,
       _increment: increment,
     });
-    if (error) return { allowed: true, retryAfter: 0 };
+    if (error) return outage;
     const row = (Array.isArray(data) ? data[0] : data) as
       | { allowed?: boolean; retry_after?: number }
       | null
       | undefined;
-    if (!row || typeof row.allowed !== "boolean") return { allowed: true, retryAfter: 0 };
+    if (!row || typeof row.allowed !== "boolean") return outage;
     return { allowed: row.allowed, retryAfter: row.allowed ? 0 : Number(row.retry_after ?? l.windowSeconds) };
   } catch {
-    return { allowed: true, retryAfter: 0 };
+    return outage;
   }
 }

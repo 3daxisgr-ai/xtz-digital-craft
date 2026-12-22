@@ -1,3 +1,4 @@
+import { Honeypot } from "@/components/xtz/Honeypot";
 import { toast } from "sonner";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -97,6 +98,7 @@ const MAX_FILE_MB = 25;
 
 // ---------------- Page ----------------
 function RequestPage() {
+  const [website, setWebsite] = useState("");
   const navigate = useNavigate();
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [step, setStep] = useState<StepId>("service");
@@ -255,6 +257,7 @@ function RequestPage() {
       const res = await submitForm({
         data: {
           source: "inquiry",
+          website,
           name: contact.full_name.split(" ")[0] || contact.full_name,
           surname: contact.full_name.split(" ").slice(1).join(" ") || null,
           email: contact.email,
@@ -322,6 +325,7 @@ function RequestPage() {
             <SubmittedView orderCode={sent.orderCode} category={category} />
           ) : (
             <>
+              <Honeypot value={website} onChange={setWebsite} />
               <Header currentIdx={currentStepIdx} steps={steps} category={category} />
 
               {step === "service" && (

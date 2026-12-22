@@ -106,6 +106,41 @@
       "when": 1797954651539,
       "tag": "0014_back_office_security_intake_automation",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797973633807,
+      "tag": "0015_secure_offer_response_and_admin_mfa",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797973905993,
+      "tag": "0016_back_office_today_and_bounded_runner",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797974055603,
+      "tag": "0017_sliding_limits_and_health_alert_fix",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797974621598,
+      "tag": "0018_mail_request_classification_and_offer_total",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797974765255,
+      "tag": "0019_customer_acceptance_origin",
+      "breakpoints": true
     }
   ]
 }

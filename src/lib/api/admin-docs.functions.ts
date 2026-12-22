@@ -46,7 +46,7 @@ export const docsList = createServerFn({ method: "POST" })
     await requireAdmin();
     const db = await admin();
     let q = db.from("admin_documents")
-      .select("id, doc_type, number, order_id, order_code, customer_name, customer_email, status, approved_by, approved_at, sent_at, email_error, recipient, updated_at, created_at")
+      .select("id, doc_type, number, order_id, order_code, customer_name, customer_email, status, price_missing, approved_by, approved_at, sent_at, email_error, recipient, updated_at, created_at")
       .order("created_at", { ascending: false }).limit(200);
     if (data.order_id) q = q.eq("order_id", data.order_id);
     const { data: rows, error } = await q;
@@ -105,6 +105,7 @@ export const docsSaveDraft = createServerFn({ method: "POST" })
     // Any edit returns the document to DRAFT and clears a previous approval.
     const { data: upd, error } = await db.from("admin_documents").update({
       fields: data.fields,
+      price_missing: row.doc_type === "offer" && !(Number(data.fields["unit_price"]) > 0),
       recipient: data.recipient ?? row.recipient,
       pdf_path: path, pdf_sha256: sha, pdf_generated_at: new Date().toISOString(),
       status: "draft", approved_by: null, approved_at: null, approved_pdf_sha256: null, email_error: null,
@@ -119,10 +120,13 @@ export const docsApprove = createServerFn({ method: "POST" })
     id: z.string().uuid(), approved_by: z.string().trim().min(2).max(120), pdf_sha256: z.string().length(64),
   }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    const actor = await requireAdmin();
     const db = await admin();
+    const { data: current } = await db.from("admin_documents").select("doc_type,price_missing,fields").eq("id", data.id).single();
+    if (current?.doc_type === "offer" && (current.price_missing || !(Number(current.fields?.unit_price) > 0)))
+      throw new Error("Συμπληρώστε και ελέγξτε την τιμή πριν εγκρίνετε την προσφορά.");
     const { data: upd } = await db.from("admin_documents").update({
-      status: "approved", approved_by: data.approved_by, approved_at: new Date().toISOString(), approved_pdf_sha256: data.pdf_sha256,
+      status: "approved", approved_by: actor.via === "mfa" ? actor.actor : data.approved_by, approved_at: new Date().toISOString(), approved_pdf_sha256: data.pdf_sha256,
     }).eq("id", data.id).eq("status", "draft").eq("pdf_sha256", data.pdf_sha256).select("id").maybeSingle();
     if (!upd) throw new Error("Only the current draft PDF you reviewed can be approved. Reload and review again.");
     return { ok: true };
@@ -133,49 +137,22 @@ export const docsSend = createServerFn({ method: "POST" })
     id: z.string().uuid(), recipient: z.string().email(), pdf_sha256: z.string().length(64),
   }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdmin();
-    const db = await admin();
-    const { data: row } = await db.from("admin_documents").select("*").eq("id", data.id).single();
-    if (!row) throw new Error("Document not found");
-    if (row.status === "sent") return { ok: true, already: true };
-    if (!row.approved_at || row.approved_pdf_sha256 !== row.pdf_sha256 || row.pdf_sha256 !== data.pdf_sha256)
-      throw new Error("This exact PDF is not approved. Approve it first.");
-    // Atomic claim — a second click finds status "sending" and stops here.
-    const { data: claimed } = await db.from("admin_documents").update({
-      status: "sending", recipient: data.recipient, send_attempts: (row.send_attempts ?? 0) + 1, email_error: null,
-    }).eq("id", row.id).in("status", ["approved", "failed"]).eq("pdf_sha256", data.pdf_sha256).select("id").maybeSingle();
-    if (!claimed) throw new Error("Already being sent or already sent.");
-
-    const fail = async (msg: string) => {
-      await db.from("admin_documents").update({ status: "failed", email_error: msg }).eq("id", row.id);
-      return { ok: false, error: msg };
-    };
-    const { data: file, error: dErr } = await db.storage.from(BUCKET).download(row.pdf_path);
-    if (dErr || !file) return fail("Could not read the approved PDF.");
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const { sha256Hex, toBase64 } = await import("@/lib/admin-docs.server");
-    if ((await sha256Hex(bytes)) !== row.approved_pdf_sha256) return fail("Stored PDF does not match the approved PDF.");
-
-    const isOffer = row.doc_type === "offer";
-    const title = isOffer ? "ΠΡΟΣΦΟΡΑ" : "ΔΕΛΤΙΟ ΠΑΡΑΓΓΕΛΙΑΣ";
-    const subject = `${title} ${row.number} — TOREO`;
-    const { sendBrandedEmail } = await import("@/lib/email/template.server");
-    const res = await sendBrandedEmail({
-      to: data.recipient,
-      subject,
-      params: {
-        kicker: isOffer ? "QUOTATION" : "ORDER FORM",
-        headline: title,
-        orderCode: row.order_code,
-        intro: `Αγαπητέ/ή ${row.customer_name ?? "πελάτη"}, σας επισυνάπτουμε ${isOffer ? "την προσφορά" : "το δελτίο παραγγελίας"} ${row.number}.`,
-        outro: "Για οποιαδήποτε απορία είμαστε στη διάθεσή σας.",
-      },
-      attachments: [{ filename: `${isOffer ? "TOREO_PROSFORA" : "TOREO_DELTIO_PARAGGELIAS"}_${row.number}.pdf`, content: toBase64(bytes) }],
-      context: { orderId: row.order_id, orderCode: row.order_code, emailType: isOffer ? "quote_sent" : "custom_message" },
-    });
-    if (!res.ok) return fail(res.error ?? "Email failed");
-    await db.from("admin_documents").update({
-      status: "sent", sent_at: new Date().toISOString(), email_subject: subject, email_message_id: res.messageId ?? null,
-    }).eq("id", row.id);
-    return { ok: true };
+    const { sendApprovedDocument } = await import("@/lib/admin-doc-send.server");
+    return sendApprovedDocument(data);
   });
+
+/** One explicit owner action: approve the exact current PDF, then claim and send it atomically. */
+export const docsApproveAndSend = createServerFn({ method: "POST" })
+ .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), recipient: z.string().email(), pdf_sha256: z.string().length(64), approved_by: z.string().trim().min(2).max(120) }).parse(d))
+ .handler(async ({ data }) => {
+  const actor = await requireAdmin(); const db = await admin();
+  const { data: current } = await db.from("admin_documents").select("doc_type,price_missing,fields,status").eq("id", data.id).single();
+  if (!current) throw new Error("Η προσφορά δεν βρέθηκε.");
+  if (current.doc_type === "offer" && (current.price_missing || !(Number(current.fields?.unit_price) > 0))) throw new Error("Συμπληρώστε και ελέγξτε την τιμή πριν εγκρίνετε την προσφορά.");
+  if (current.status === "draft") {
+    const { data: updated } = await db.from("admin_documents").update({ status: "approved", approved_by: actor.via === "mfa" ? actor.actor : data.approved_by, approved_at: new Date().toISOString(), approved_pdf_sha256: data.pdf_sha256 }).eq("id", data.id).eq("status", "draft").eq("pdf_sha256", data.pdf_sha256).select("id").maybeSingle();
+    if (!updated) throw new Error("Το PDF άλλαξε. Ανοίξτε και ελέγξτε το ξανά.");
+  }
+  const { sendApprovedDocument } = await import("@/lib/admin-doc-send.server");
+  return sendApprovedDocument(data);
+ });

@@ -5,7 +5,10 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 async function getUser() {
-  const { supabase } = await import("@/integrations/supabase/client");
+  const { createClient } = await import("@supabase/supabase-js");
+  const supabase = createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const headers = getRequestHeaders();
   const authHeader = headers.get("authorization");
   if (!authHeader) return null;
@@ -35,6 +38,8 @@ async function loadOrderForUser(orderCode: string, userId: string) {
 export const portalDelayPrediction = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("public_ai");
     const u = await getUser();
     if (!u) throw new Error("Not authenticated");
     const order = await loadOrderForUser(data.order_code, u.user.id);
@@ -99,6 +104,8 @@ export const portalAiAssistant = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("public_ai");
     const u = await getUser();
     if (!u) throw new Error("Not authenticated");
     const order = await loadOrderForUser(data.order_code, u.user.id);

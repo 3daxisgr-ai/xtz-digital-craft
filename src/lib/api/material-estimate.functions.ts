@@ -32,15 +32,11 @@ export const listSheetOptions = createServerFn({ method: "GET" }).handler(async 
 export const estimateMaterial = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => reqSchema.parse(d))
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("public_ai");
     try {
-      const { getRequestHeader } = await import("@tanstack/react-start/server");
-      const { createHash } = await import("crypto");
-      const ip = getRequestHeader("cf-connecting-ip") || getRequestHeader("x-forwarded-for") || "unknown";
-      const ipHash = createHash("sha256").update(String(ip).split(",")[0].trim()).digest("hex").slice(0, 32);
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const since = new Date(Date.now() - 3600_000).toISOString();
-      const { count } = await supabaseAdmin.from("material_estimates").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
-      if ((count ?? 0) >= 30) return { ok: false as const, error: "rate_limited" };
+      const { hashKey, clientIp } = await import("@/lib/rate-limit.server");
+      const ipHash = await hashKey("estimate",clientIp());
       const { runEstimate } = await import("@/lib/material-estimate.server");
       const r = await runEstimate({
         service: data.service ?? null, material_code: data.material_code ?? null, other_material: data.other_material ?? null,

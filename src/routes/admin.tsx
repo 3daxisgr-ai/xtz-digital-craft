@@ -1,8 +1,11 @@
+import { AdminSignIn } from "@/components/admin/AdminSignIn";
+import { TodayPanel, MessagesPanel, AutomationPanel, AdminNotifications, SecurityPanel, OffersPanel } from "@/components/admin/BackOffice";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  adminLogin,
   adminLogout,
   adminCheck,
 } from "@/lib/api/admin.functions";
@@ -58,13 +61,13 @@ const COURIERS = ["ACS", "ELTA Courier", "Geniki Taxydromiki", "Speedex", "DHL",
 
 type Section =
   | "dashboard" | "orders" | "quotes" | "customers" | "tracking" | "uploads"
-  | "notifications" | "settings" | "users" | "logs";
+  | "notifications" | "settings" | "users" | "logs" | "messages" | "automations" | "production";
 
 // ============= ROOT =============
 function AdminApp() {
+  const queryClient = useQueryClient();
   const check = useServerFn(adminCheck);
-  const login = useServerFn(adminLogin);
-  const logout = useServerFn(adminLogout);
+    const logout = useServerFn(adminLogout);
   const [phase, setPhase] = useState<"check" | "login" | "ready">("check");
   const [section, setSection] = useState<Section>("dashboard");
   const [openOrderCode, setOpenOrderCode] = useState<string | null>(null);
@@ -82,27 +85,28 @@ function AdminApp() {
   }, []); // eslint-disable-line
 
   if (phase === "check") {
-    return <div className="min-h-screen bg-[#0a0d12] text-white/40 text-xs font-mono flex items-center justify-center">VERIFYING SESSION…</div>;
+    return <div className="min-h-screen bg-[#0a0d12] text-white/40 text-xs font-mono flex items-center justify-center">Έλεγχος σύνδεσης…</div>;
   }
-  if (phase === "login") return <LoginGate onSuccess={() => setPhase("ready")} login={login} />;
+  if (phase === "login") return <AdminSignIn onSuccess={() => setPhase("ready")} />;
 
   return (
     <div className="min-h-screen bg-[#0a0d12] text-white flex">
       <Sidebar
         active={section}
         onNav={(s) => { setSection(s); setOpenOrderCode(null); setOpenCustomerEmail(null); }}
-        onLogout={async () => { await logout(); setPhase("login"); }}
+        onLogout={async () => { await queryClient.cancelQueries(); queryClient.clear(); await logout(); await supabase.auth.signOut(); setOpenOrderCode(null); setOpenCustomerEmail(null); setPhase("login"); }}
       />
       <main className="flex-1 min-w-0 flex flex-col">
+        <nav aria-label="Κύρια πλοήγηση κινητού" className="lg:hidden flex flex-wrap gap-1 p-2 border-b border-white/10">{NAV.map((n)=><button key={n.id} onClick={()=>{setSection(n.id);setOpenOrderCode(null);}} className={`min-h-11 px-3 text-sm rounded ${section===n.id?"bg-white/10 text-amber-300":"text-white/70"}`}>{n.label}</button>)}</nav>
         <TopBar onJumpOrder={(c) => { setSection("orders"); setOpenOrderCode(c); }} />
         <div className="flex-1 overflow-y-auto">
-          {section === "dashboard" && <Dashboard onOpenOrder={(c) => { setSection("orders"); setOpenOrderCode(c); }} />}
+          {section === "dashboard" && <TodayPanel onMessages={()=>setSection("messages")} onOpenOrder={(c) => { setSection("orders"); setOpenOrderCode(c); }} />}
           {section === "orders" && (
             openOrderCode
               ? <OrderDetail code={openOrderCode} onBack={() => setOpenOrderCode(null)} />
               : <OrdersList onOpen={setOpenOrderCode} />
           )}
-          {section === "quotes" && <OrdersList onOpen={setOpenOrderCode} preset="quote_received" title="QUOTES" />}
+          {section === "quotes" && <OffersPanel />}
           {section === "customers" && (
             openCustomerEmail
               ? <CustomerDetail email={openCustomerEmail} onBack={() => setOpenCustomerEmail(null)} onOpenOrder={(c) => { setSection("orders"); setOpenOrderCode(c); }} />
@@ -110,8 +114,11 @@ function AdminApp() {
           )}
           {section === "tracking" && <TrackingList onOpen={(c) => { setOpenOrderCode(c); setSection("orders"); }} />}
           {section === "uploads" && <UploadsList onOpenOrder={(c) => { setSection("orders"); setOpenOrderCode(c); }} />}
-          {section === "notifications" && <NotificationsPanel />}
-          {section === "settings" && <SettingsPanel />}
+          {section === "notifications" && <AdminNotifications onOpenOrder={(c)=>{setSection("orders");setOpenOrderCode(c);}} />}
+          {section === "messages" && <MessagesPanel onOpenOrder={(c)=>{setSection("orders");setOpenOrderCode(c);}} />}
+          {section === "automations" && <AutomationPanel />}
+          {section === "production" && <div className="p-6 space-y-4"><h1 className="text-2xl">Παραγωγή</h1><Link to="/admin/scheduler" className="block min-h-11 underline text-amber-300">Πρόγραμμα παραγωγής →</Link><Link to="/admin/factory" className="block min-h-11 underline">Μηχανές, υλικά & κοστολόγηση →</Link><Link to="/admin/shipping" className="block min-h-11 underline">Συσκευασία & αποστολή →</Link></div>}
+          {section === "settings" && <><SecurityPanel /><SettingsPanel /><div className="p-6 flex flex-wrap gap-3"><Link to="/admin/config" className="min-h-11 p-3 border border-white/20">Όλες οι ρυθμίσεις</Link><Link to="/admin/mail-sync" className="min-h-11 p-3 border border-white/20">Mailbox & Notion</Link><Link to="/admin/mailbox" className="min-h-11 p-3 border border-white/20">Ζωντανό mailbox</Link><Link to="/admin/reviews" className="min-h-11 p-3 border border-white/20">Αξιολογήσεις</Link><Link to="/admin/live" className="min-h-11 p-3 border border-white/20">Ζωντανή εικόνα παραγωγής</Link>{(["tracking","uploads","users","logs","notifications"] as const).map((x)=><button key={x} onClick={()=>setSection(x)} className="min-h-11 p-3 border border-white/20">{{tracking:"Αποστολές",uploads:"Αρχεία",users:"Διαχειριστές",logs:"Ιστορικό ενεργειών",notifications:"Ειδοποιήσεις"}[x]}</button>)}</div></>}
           {section === "users" && <UsersPanel />}
           {section === "logs" && <LogsPanel />}
         </div>
@@ -120,72 +127,21 @@ function AdminApp() {
   );
 }
 
-// ============= LOGIN =============
-function LoginGate({ onSuccess, login }: { onSuccess: () => void; login: ReturnType<typeof useServerFn<typeof adminLogin>> }) {
-  const [user, setUser] = useState("admin");
-  const [pw, setPw] = useState("");
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true); setErr(null);
-    try {
-      if (user.trim().toLowerCase() !== "admin") { setErr("Invalid credentials"); setBusy(false); return; }
-      const r = await login({ data: { password: pw } });
-      if (r.ok) onSuccess();
-      else setErr("Invalid credentials");
-    } catch {
-      setErr("Login failed");
-    } finally { setBusy(false); }
-  }
-
-  return (
-    <div className="min-h-screen bg-[#0a0d12] text-white flex items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        <Link to="/" className="block text-center font-mono text-[10px] tracking-[0.4em] text-white/40 hover:text-white/70 mb-10">← TOREO</Link>
-        <div className="border border-white/10 bg-[#0f131a] rounded-sm p-8">
-          <div className="font-mono text-[10px] tracking-[0.4em] text-amber-300/80 mb-2">ADMIN CONSOLE</div>
-          <h1 className="text-2xl font-semibold tracking-tight mb-1">Restricted access</h1>
-          <p className="text-xs text-white/40 mb-6">Authorized personnel only. All actions are logged.</p>
-          <form onSubmit={onSubmit} className="space-y-4">
-            <Labeled label="Username">
-              <input value={user} onChange={(e) => setUser(e.target.value)} autoFocus autoComplete="username"
-                className="w-full bg-black/50 border border-white/10 rounded-sm px-3 py-2.5 text-sm focus:border-amber-300/60 outline-none" />
-            </Labeled>
-            <Labeled label="Password">
-              <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password"
-                className="w-full bg-black/50 border border-white/10 rounded-sm px-3 py-2.5 text-sm focus:border-amber-300/60 outline-none" />
-            </Labeled>
-            {err && <div className="text-xs text-red-400 font-mono">{err}</div>}
-            <button disabled={busy || !pw} className="w-full bg-amber-300 text-black rounded-sm py-2.5 text-xs font-mono tracking-[0.3em] font-semibold disabled:opacity-40">
-              {busy ? "AUTHENTICATING…" : "SIGN IN"}
-            </button>
-          </form>
-        </div>
-        <div className="text-center text-[10px] font-mono text-white/30 mt-6">SESSION EXPIRES AFTER 8 HOURS OF INACTIVITY</div>
-      </div>
-    </div>
-  );
-}
-
 // ============= SIDEBAR =============
 const NAV: { id: Section; label: string }[] = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "orders", label: "Orders" },
-  { id: "quotes", label: "Quotes" },
-  { id: "customers", label: "Customers" },
-  { id: "tracking", label: "Tracking" },
-  { id: "uploads", label: "Uploads" },
-  { id: "notifications", label: "Notifications" },
-  { id: "settings", label: "Settings" },
-  { id: "users", label: "Admin Users" },
-  { id: "logs", label: "Logs" },
+  { id: "dashboard", label: "Σήμερα" },
+  { id: "orders", label: "Αιτήματα & Παραγγελίες" },
+  { id: "customers", label: "Πελάτες" },
+  { id: "quotes", label: "Προσφορές" },
+  { id: "production", label: "Παραγωγή" },
+  { id: "messages", label: "Μηνύματα" },
+  { id: "automations", label: "Αυτοματισμοί" },
+  { id: "settings", label: "Ρυθμίσεις" },
 ];
 
 function Sidebar({ active, onNav, onLogout }: { active: Section; onNav: (s: Section) => void; onLogout: () => void }) {
   return (
-    <aside className="hidden lg:flex w-60 flex-col border-r border-white/10 bg-[#0c1016] sticky top-0 h-screen">
+    <aside className="hidden lg:flex w-60 flex-col border-r border-white/10 bg-[#0c1016] sticky top-0 h-dvh">
       <div className="px-5 py-5 border-b border-white/10">
         <Link to="/" className="font-mono text-[10px] tracking-[0.4em] text-white/60 hover:text-white">← TOREO</Link>
         <div className="mt-2 font-mono text-[10px] tracking-[0.4em] text-amber-300/80">ADMIN CONSOLE</div>
@@ -193,27 +149,16 @@ function Sidebar({ active, onNav, onLogout }: { active: Section; onNav: (s: Sect
       <nav className="flex-1 py-3 overflow-y-auto">
         {NAV.map((n) => (
           <button key={n.id} onClick={() => onNav(n.id)}
-            className={`w-full text-left px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase transition border-l-2 ${
+            className={`w-full min-h-11 text-left px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase transition border-l-2 ${
               active === n.id ? "border-amber-300 bg-white/[0.04] text-white" : "border-transparent text-white/50 hover:text-white hover:bg-white/[0.02]"
             }`}>
             {n.label}
           </button>
         ))}
-        <div className="border-t border-white/10 mt-3 pt-3">
-          <a href="/admin/documents" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-amber-300/90 hover:text-amber-200 border-l-2 border-transparent hover:border-amber-300">→ Offer / Order PDFs</a>
-          <a href="/admin/mail-sync" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-sky-300/90 hover:text-sky-200 border-l-2 border-transparent hover:border-sky-300">→ Email → Notion</a>
-          <a href="/admin/mailbox" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-sky-300/90 hover:text-sky-200 border-l-2 border-transparent hover:border-sky-300">→ Mailbox (read-only)</a>
-          <a href="/admin/shipping" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-sky-300/80 hover:text-sky-200 border-l-2 border-transparent hover:border-sky-300">→ Shipping</a>
-          <a href="/admin/reviews" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-amber-300/80 hover:text-amber-200 border-l-2 border-transparent hover:border-amber-300">→ Reviews</a>
 
-          <a href="/admin/factory" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-emerald-300/80 hover:text-emerald-200 border-l-2 border-transparent hover:border-emerald-300">→ Factory</a>
-          <a href="/admin/scheduler" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-fuchsia-300/80 hover:text-fuchsia-200 border-l-2 border-transparent hover:border-fuchsia-300">→ Scheduler</a>
-          <a href="/admin/live" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-cyan-300/80 hover:text-cyan-200 border-l-2 border-transparent hover:border-cyan-300">→ Live Feed</a>
-          <a href="/admin/config" className="block px-5 py-2.5 text-xs font-mono tracking-[0.2em] uppercase text-white/60 hover:text-white border-l-2 border-transparent hover:border-white/50">→ Config</a>
-        </div>
       </nav>
       <button onClick={onLogout} className="m-3 border border-white/10 hover:border-red-400/40 hover:text-red-300 rounded-sm py-2 text-[10px] font-mono tracking-[0.3em] text-white/60">
-        LOGOUT
+        Αποσύνδεση
       </button>
     </aside>
   );
@@ -234,12 +179,12 @@ function TopBar({ onJumpOrder }: { onJumpOrder: (code: string) => void }) {
   }, [q]); // eslint-disable-line
 
   return (
-    <div className="sticky top-0 z-20 bg-[#0a0d12]/95 backdrop-blur border-b border-white/10 px-4 lg:px-8 py-3 flex items-center gap-4">
+    <div className="sticky top-0 z-20 bg-[#0a0d12]/95 backdrop-blur border-b border-white/10 px-4 lg:px-8 py-3 flex flex-wrap items-center gap-3">
       <div className="lg:hidden font-mono text-[10px] tracking-[0.3em] text-amber-300/80">TOREO · ADMIN</div>
-      <a href="/admin/documents" className="shrink-0 rounded-sm bg-amber-300 hover:bg-amber-200 text-black px-3 py-2 text-[11px] font-mono font-bold tracking-[0.15em] uppercase">📄 Quotation / Order PDF</a>
-      <div className="flex-1 max-w-xl relative">
+      <a href="/admin/documents" className="shrink-0 rounded-sm bg-amber-300 hover:bg-amber-200 text-black px-3 py-2 text-[11px] font-mono font-bold tracking-[0.15em] uppercase">📄 Προσφορές & δελτία</a>
+      <div className="flex-1 min-w-[180px] max-w-xl relative">
         <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => res && setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 200)}
-          placeholder="Search orders, customers, tracking…"
+          placeholder="Αναζήτηση παραγγελίας ή πελάτη…"
           className="w-full bg-black/40 border border-white/10 focus:border-white/30 outline-none rounded-sm px-3 py-2 text-sm" />
         {open && res && (
           <div className="absolute left-0 right-0 mt-1 bg-[#0f131a] border border-white/10 rounded-sm shadow-2xl max-h-96 overflow-y-auto z-30">
@@ -365,18 +310,18 @@ function OrdersList({ onOpen, preset, title }: { onOpen: (c: string) => void; pr
 
   return (
     <div className="p-6 lg:p-10 space-y-6">
-      <PageHeader kicker="ORDERS" title={title ?? "All Orders"} subtitle={`${rows.length} records`}
-        right={<button onClick={() => setShowNew(true)} className="bg-amber-300 text-black rounded-sm px-4 py-2 text-[10px] font-mono tracking-[0.3em] font-semibold">+ NEW ORDER</button>} />
+      <PageHeader kicker="ORDERS" title={title ?? "Αιτήματα & Παραγγελίες"} subtitle={`${rows.length} εγγραφές`}
+        right={<button onClick={() => setShowNew(true)} className="bg-amber-300 text-black rounded-sm px-4 py-2 text-[10px] font-mono tracking-[0.3em] font-semibold">+ Νέα παραγγελία</button>} />
 
       <div className="flex flex-wrap gap-2 items-center">
-        <input value={filter.q} onChange={(e) => setFilter({ ...filter, q: e.target.value })} placeholder="Search…" className="bg-black/40 border border-white/10 rounded-sm px-3 py-2 text-sm w-64" />
-        <Select value={filter.status} onChange={(v) => setFilter({ ...filter, status: v })} options={[{ value: "all", label: "All statuses" }, ...STATUS_FLOW.map((s) => ({ value: s, label: STATUS_LABEL[s] }))]} />
-        <Select value={filter.priority} onChange={(v) => setFilter({ ...filter, priority: v })} options={[{ value: "all", label: "All priorities" }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]} />
-        <Select value={filter.courier} onChange={(v) => setFilter({ ...filter, courier: v })} options={[{ value: "all", label: "All couriers" }, ...COURIERS.map((c) => ({ value: c, label: c }))]} />
+        <input value={filter.q} onChange={(e) => setFilter({ ...filter, q: e.target.value })} placeholder="Αναζήτηση…" className="bg-black/40 border border-white/10 rounded-sm px-3 py-2 text-base w-full sm:w-64" />
+        <Select value={filter.status} onChange={(v) => setFilter({ ...filter, status: v })} options={[{ value: "all", label: "Όλες οι καταστάσεις" }, ...STATUS_FLOW.map((s) => ({ value: s, label: STATUS_LABEL[s] }))]} />
+        <Select value={filter.priority} onChange={(v) => setFilter({ ...filter, priority: v })} options={[{ value: "all", label: "Όλες οι προτεραιότητες" }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]} />
+        <Select value={filter.courier} onChange={(v) => setFilter({ ...filter, courier: v })} options={[{ value: "all", label: "Όλες οι μεταφορικές" }, ...COURIERS.map((c) => ({ value: c, label: c }))]} />
         <div className="flex-1" />
         <Select value={filter.sort} onChange={(v) => setFilter({ ...filter, sort: v as any })} options={[
-          { value: "created_at", label: "Sort: Created" }, { value: "updated_at", label: "Sort: Updated" },
-          { value: "due_date", label: "Sort: Due date" }, { value: "priority", label: "Sort: Priority" }]} />
+          { value: "created_at", label: "Ημερομηνία υποβολής" }, { value: "updated_at", label: "Τελευταία ενημέρωση" },
+          { value: "due_date", label: "Προθεσμία" }, { value: "priority", label: "Προτεραιότητα" }]} />
         <button onClick={() => setFilter({ ...filter, dir: filter.dir === "asc" ? "desc" : "asc" })}
           className="border border-white/10 rounded-sm px-3 py-2 text-xs font-mono">{filter.dir.toUpperCase()}</button>
       </div>
@@ -385,13 +330,13 @@ function OrdersList({ onOpen, preset, title }: { onOpen: (c: string) => void; pr
         <table className="w-full text-sm min-w-[900px]">
           <thead className="bg-white/[0.03] text-[10px] font-mono tracking-[0.2em] text-white/40">
             <tr>
-              <Th>Order</Th><Th>Customer</Th><Th>Company</Th><Th>Service</Th>
-              <Th>Status</Th><Th>Priority</Th><Th>Price</Th><Th>Created</Th>
+              <Th>Παραγγελία</Th><Th>Πελάτης</Th><Th>Εταιρεία</Th><Th>Υπηρεσία</Th>
+              <Th>Κατάσταση</Th><Th>Προτεραιότητα</Th><Th>Τιμή</Th><Th>Υποβολή</Th>
             </tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={8} className="px-4 py-8 text-center text-xs text-white/40">Loading…</td></tr>}
-            {!loading && rows.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-xs text-white/40">No orders.</td></tr>}
+            {loading && <tr><td colSpan={8} className="px-4 py-8 text-center text-xs text-white/40">Φόρτωση…</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-xs text-white/40">Δεν υπάρχουν παραγγελίες.</td></tr>}
             {rows.map((o) => (
               <tr key={o.id} onClick={() => onOpen(o.order_code)} className="border-t border-white/5 hover:bg-white/[0.03] cursor-pointer">
                 <Td><span className="font-mono">{o.order_code}</span></Td>
@@ -431,26 +376,26 @@ function NewOrderModal({ create, onClose, onCreated }: any) {
   }
 
   return (
-    <Modal onClose={onClose} title="New order">
+    <Modal onClose={onClose} title="Νέα παραγγελία">
       <div className="grid grid-cols-2 gap-3">
-        <Labeled label="Customer name *"><input className={inp} value={f.customer_name} onChange={(e) => setF({ ...f, customer_name: e.target.value })} /></Labeled>
+        <Labeled label="Όνομα πελάτη *"><input className={inp} value={f.customer_name} onChange={(e) => setF({ ...f, customer_name: e.target.value })} /></Labeled>
         <Labeled label="Email *"><input className={inp} value={f.customer_email} onChange={(e) => setF({ ...f, customer_email: e.target.value })} /></Labeled>
-        <Labeled label="Phone"><input className={inp} value={f.customer_phone} onChange={(e) => setF({ ...f, customer_phone: e.target.value })} /></Labeled>
-        <Labeled label="Company"><input className={inp} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></Labeled>
-        <Labeled label="Service"><input className={inp} value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })} /></Labeled>
-        <Labeled label="Material"><input className={inp} value={f.material} onChange={(e) => setF({ ...f, material: e.target.value })} /></Labeled>
-        <Labeled label="Quote price (€)"><input className={inp} value={f.quote_price} onChange={(e) => setF({ ...f, quote_price: e.target.value })} /></Labeled>
-        <Labeled label="Priority">
+        <Labeled label="Τηλέφωνο"><input className={inp} value={f.customer_phone} onChange={(e) => setF({ ...f, customer_phone: e.target.value })} /></Labeled>
+        <Labeled label="Εταιρεία"><input className={inp} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></Labeled>
+        <Labeled label="Υπηρεσία"><input className={inp} value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })} /></Labeled>
+        <Labeled label="Υλικό"><input className={inp} value={f.material} onChange={(e) => setF({ ...f, material: e.target.value })} /></Labeled>
+        <Labeled label="Τιμή προσφοράς (€)"><input className={inp} value={f.quote_price} onChange={(e) => setF({ ...f, quote_price: e.target.value })} /></Labeled>
+        <Labeled label="Προτεραιότητα">
           <select className={inp} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}>
             {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </Labeled>
-        <div className="col-span-2"><Labeled label="Message / notes"><textarea rows={3} className={inp} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></Labeled></div>
+        <div className="col-span-2"><Labeled label="Μήνυμα / σημειώσεις"><textarea rows={3} className={inp} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></Labeled></div>
       </div>
       {err && <div className="text-xs text-red-400 mt-3">{err}</div>}
       <div className="flex justify-end gap-2 mt-5">
-        <button onClick={onClose} className="px-4 py-2 text-xs font-mono tracking-[0.2em] text-white/60">CANCEL</button>
-        <button disabled={busy || !f.customer_name || !f.customer_email} onClick={submit} className="bg-amber-300 text-black px-4 py-2 text-xs font-mono tracking-[0.2em] font-semibold rounded-sm disabled:opacity-40">CREATE</button>
+        <button onClick={onClose} className="min-h-11 px-4 py-2 text-xs font-mono tracking-[0.2em] text-white/60">Ακύρωση</button>
+        <button disabled={busy || !f.customer_name || !f.customer_email} onClick={submit} className="bg-amber-300 text-black px-4 py-2 text-xs font-mono tracking-[0.2em] font-semibold rounded-sm disabled:opacity-40">Δημιουργία</button>
       </div>
     </Modal>
   );
@@ -491,7 +436,7 @@ function OrderDetail({ code, onBack }: { code: string; onBack: () => void }) {
     <div className="p-6 lg:p-10 space-y-6">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <button onClick={onBack} className="text-[10px] font-mono tracking-[0.3em] text-white/40 hover:text-white">← ALL ORDERS</button>
+          <button onClick={onBack} className="min-h-11 text-sm text-white/60 hover:text-white">← ALL ORDERS</button>
           <div className="flex items-center gap-3 mt-2">
             <h1 className="text-3xl font-semibold font-mono tracking-tight">{o.order_code}</h1>
             <StatusPill status={o.status} />
@@ -682,7 +627,7 @@ function QuickActions({ o, code, onChanged, setTab }: { o: any; code: string; on
           </div>
         </div>
         <div>
-          <div className="text-[9px] font-mono tracking-[0.3em] uppercase text-white/25 mb-1.5">Customer</div>
+          <div className="text-[9px] font-mono tracking-[0.3em] uppercase text-white/25 mb-1.5">Πελάτης</div>
           <div className="flex flex-wrap gap-2">
             <input ref={photoRef} type="file" hidden multiple accept="image/*" onChange={onPhotos} />
             <button className={btnDef} disabled={busy === "photos"} onClick={() => photoRef.current?.click()}>{busy === "photos" ? "UPLOADING…" : "📷 UPLOAD PHOTOS"}</button>
@@ -820,9 +765,9 @@ function SendUpdateModal({ code, defaultTo, onClose, onSent, sendFn }: any) {
         <Labeled label="Message"><textarea rows={6} className={inp} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a professional update. Do not mention internal AI or engineering settings." /></Labeled>
         {err && <div className="text-xs text-red-400">{err}</div>}
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-xs font-mono tracking-widest text-white/60">CANCEL</button>
+          <button onClick={onClose} className="min-h-11 px-4 py-2 text-xs font-mono tracking-widest text-white/60">Ακύρωση</button>
           <button onClick={submit} disabled={busy || !subject.trim() || !body.trim()} className="bg-amber-300 text-black px-4 py-2 text-xs font-mono tracking-widest font-semibold rounded-sm disabled:opacity-40">
-            {busy ? "SENDING…" : "SEND"}
+            {busy ? "SENDING…" : "Αποστολή"}
           </button>
         </div>
       </div>
@@ -843,32 +788,33 @@ function TrackingModal({ o, code, onClose, onSaved, updateFn }: any) {
         tracking_url: f.tracking_url || null,
         estimated_delivery: f.estimated_delivery || null,
       };
+      if (markShipped && (!f.courier.trim() || !f.tracking_number.trim())) throw new Error("Συμπληρώστε μεταφορική και αριθμό αποστολής.");
       if (markShipped) patch.status = "shipped";
       await updateFn({ data: { order_code: code, patch } });
       onSaved();
     } finally { setBusy(false); }
   }
   return (
-    <Modal onClose={onClose} title="Add tracking information">
+    <Modal onClose={onClose} title="Καταχώριση αποστολής">
       <div className="grid md:grid-cols-2 gap-3">
-        <Labeled label="Courier">
+        <Labeled label="Μεταφορική">
           <select className={inp} value={f.courier} onChange={(e) => setF({ ...f, courier: e.target.value })}>
-            <option value="">— Not assigned —</option>
+            <option value="">— Δεν έχει οριστεί —</option>
             {COURIERS.map((c) => <option key={c}>{c}</option>)}
           </select>
         </Labeled>
-        <Labeled label="Tracking number"><input className={inp} value={f.tracking_number} onChange={(e) => setF({ ...f, tracking_number: e.target.value })} /></Labeled>
-        <Labeled label="Tracking URL"><input className={inp} value={f.tracking_url} onChange={(e) => setF({ ...f, tracking_url: e.target.value })} placeholder="https://…" /></Labeled>
-        <Labeled label="Estimated delivery"><input type="date" className={inp} value={f.estimated_delivery} onChange={(e) => setF({ ...f, estimated_delivery: e.target.value })} /></Labeled>
+        <Labeled label="Αριθμός αποστολής"><input className={inp} value={f.tracking_number} onChange={(e) => setF({ ...f, tracking_number: e.target.value })} /></Labeled>
+        <Labeled label="Σύνδεσμος παρακολούθησης"><input className={inp} value={f.tracking_url} onChange={(e) => setF({ ...f, tracking_url: e.target.value })} placeholder="https://…" /></Labeled>
+        <Labeled label="Εκτιμώμενη παράδοση"><input type="date" className={inp} value={f.estimated_delivery} onChange={(e) => setF({ ...f, estimated_delivery: e.target.value })} /></Labeled>
       </div>
       <label className="mt-3 flex items-center gap-2 text-xs text-white/70">
         <input type="checkbox" checked={markShipped} onChange={(e) => setMarkShipped(e.target.checked)} />
         Mark order as SHIPPED and notify customer
       </label>
       <div className="flex justify-end gap-2 mt-4">
-        <button onClick={onClose} className="px-4 py-2 text-xs font-mono tracking-widest text-white/60">CANCEL</button>
+        <button onClick={onClose} className="min-h-11 px-4 py-2 text-xs font-mono tracking-widest text-white/60">Ακύρωση</button>
         <button onClick={save} disabled={busy} className="bg-amber-300 text-black px-4 py-2 text-xs font-mono tracking-widest font-semibold rounded-sm disabled:opacity-40">
-          {busy ? "SAVING…" : "SAVE"}
+          {busy ? "Αποθήκευση…" : "Αποθήκευση"}
         </button>
       </div>
     </Modal>
@@ -928,7 +874,7 @@ function TabAI({ code, orderMeta }: { code: string; orderMeta: any }) {
         </button>
       </div>
       {err && <div className="text-xs text-red-300 border border-red-400/30 rounded p-2">{err}</div>}
-      {!rows && <div className="text-xs text-white/40">Loading…</div>}
+      {!rows && <div className="text-xs text-white/40">Φόρτωση…</div>}
       {rows && rows.length === 0 && (
         <div className="text-xs text-white/50 border border-white/10 rounded p-4">
           No analysis yet. Click <span className="text-amber-300">Run AI Analysis</span> to generate one from the latest uploaded file.
@@ -942,7 +888,7 @@ function TabAI({ code, orderMeta }: { code: string; orderMeta: any }) {
             <div className="flex items-center gap-2">
               <span className="text-xs text-white/50">€</span>
               <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder={String(latest.quote_price_eur ?? "")} className="bg-black/40 border border-white/10 rounded px-2 py-1.5 text-sm w-32 outline-none focus:border-amber-300/60" />
-              <button onClick={() => saveOverride(latest.id)} disabled={busy || !price} className="border border-amber-300/40 hover:border-amber-300 text-amber-200 rounded px-3 py-1.5 text-[10px] font-mono tracking-[0.3em] disabled:opacity-40">SAVE</button>
+              <button onClick={() => saveOverride(latest.id)} disabled={busy || !price} className="border border-amber-300/40 hover:border-amber-300 text-amber-200 rounded px-3 py-1.5 text-[10px] font-mono tracking-[0.3em] disabled:opacity-40">Αποθήκευση</button>
               <span className="text-[10px] text-white/40 ml-2">Overrides sync to the order quote_price.</span>
             </div>
           </div>
@@ -973,13 +919,13 @@ function TabCustomer({ o, patch }: { o: any; patch: (p: any) => void }) {
   return (
     <Card title="Customer Information">
       <div className="grid md:grid-cols-2 gap-3">
-        <Labeled label="Name"><input className={inp} value={f.customer_name} onChange={(e) => setF({ ...f, customer_name: e.target.value })} /></Labeled>
+        <Labeled label="Όνομα"><input className={inp} value={f.customer_name} onChange={(e) => setF({ ...f, customer_name: e.target.value })} /></Labeled>
         <Labeled label="Email"><input className={inp} value={f.customer_email} onChange={(e) => setF({ ...f, customer_email: e.target.value })} /></Labeled>
-        <Labeled label="Phone"><input className={inp} value={f.customer_phone} onChange={(e) => setF({ ...f, customer_phone: e.target.value })} /></Labeled>
-        <Labeled label="Company"><input className={inp} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></Labeled>
-        <Labeled label="Service"><input className={inp} value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })} /></Labeled>
-        <Labeled label="Material"><input className={inp} value={f.material} onChange={(e) => setF({ ...f, material: e.target.value })} /></Labeled>
-        <Labeled label="Quote price (€)"><input className={inp} value={f.quote_price} onChange={(e) => setF({ ...f, quote_price: e.target.value })} /></Labeled>
+        <Labeled label="Τηλέφωνο"><input className={inp} value={f.customer_phone} onChange={(e) => setF({ ...f, customer_phone: e.target.value })} /></Labeled>
+        <Labeled label="Εταιρεία"><input className={inp} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></Labeled>
+        <Labeled label="Υπηρεσία"><input className={inp} value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })} /></Labeled>
+        <Labeled label="Υλικό"><input className={inp} value={f.material} onChange={(e) => setF({ ...f, material: e.target.value })} /></Labeled>
+        <Labeled label="Τιμή προσφοράς (€)"><input className={inp} value={f.quote_price} onChange={(e) => setF({ ...f, quote_price: e.target.value })} /></Labeled>
         <Labeled label="Due date"><input type="date" className={inp} value={f.due_date} onChange={(e) => setF({ ...f, due_date: e.target.value })} /></Labeled>
       </div>
       <div className="mt-3 grid md:grid-cols-2 gap-3">
@@ -1022,7 +968,7 @@ function TabFiles({ d, code, refresh }: any) {
     } finally { setBusy(false); }
   }
   async function download(path: string) { const { url } = await sign({ data: { path } }); if (url) window.open(url, "_blank"); }
-  async function remove(id: string) { if (!confirm("Delete file?")) return; await delF({ data: { id, order_code: code } }); refresh(); }
+  async function remove(id: string) { if (!confirm("Διαγραφή αρχείου;")) return; await delF({ data: { id, order_code: code } }); refresh(); }
 
   const grouped: Record<string, any[]> = {};
   for (const f of d.files) {
@@ -1126,7 +1072,7 @@ function TabUpdates({ d, code, refresh }: any) {
                   {ev.description && <div className="text-xs text-white/60 mt-0.5 whitespace-pre-wrap">{ev.description}</div>}
                   <div className="text-[10px] font-mono uppercase tracking-wider text-white/30 mt-1">{new Date(ev.created_at).toLocaleString()} · {ev.event_type}</div>
                 </div>
-                <button onClick={async () => { if (confirm("Delete update?")) { await delEv({ data: { id: ev.id, order_code: code } }); refresh(); } }}
+                <button onClick={async () => { if (confirm("Διαγραφή ενημέρωσης;")) { await delEv({ data: { id: ev.id, order_code: code } }); refresh(); } }}
                   className="text-[10px] text-red-300/70 hover:text-red-300 font-mono">DELETE</button>
               </div>
             </li>
@@ -1145,15 +1091,15 @@ function TabTracking({ o, patch }: { o: any; patch: (p: any) => void }) {
   return (
     <Card title="Shipment Tracking">
       <div className="grid md:grid-cols-2 gap-3">
-        <Labeled label="Courier">
+        <Labeled label="Μεταφορική">
           <select className={inp} value={f.courier} onChange={(e) => setF({ ...f, courier: e.target.value })}>
-            <option value="">— Not assigned —</option>
+            <option value="">— Δεν έχει οριστεί —</option>
             {COURIERS.map((c) => <option key={c}>{c}</option>)}
           </select>
         </Labeled>
-        <Labeled label="Tracking number"><input className={inp} value={f.tracking_number} onChange={(e) => setF({ ...f, tracking_number: e.target.value })} /></Labeled>
-        <Labeled label="Tracking URL"><input className={inp} value={f.tracking_url} onChange={(e) => setF({ ...f, tracking_url: e.target.value })} placeholder="https://…" /></Labeled>
-        <Labeled label="Estimated delivery"><input type="date" className={inp} value={f.estimated_delivery} onChange={(e) => setF({ ...f, estimated_delivery: e.target.value })} /></Labeled>
+        <Labeled label="Αριθμός αποστολής"><input className={inp} value={f.tracking_number} onChange={(e) => setF({ ...f, tracking_number: e.target.value })} /></Labeled>
+        <Labeled label="Σύνδεσμος παρακολούθησης"><input className={inp} value={f.tracking_url} onChange={(e) => setF({ ...f, tracking_url: e.target.value })} placeholder="https://…" /></Labeled>
+        <Labeled label="Εκτιμώμενη παράδοση"><input type="date" className={inp} value={f.estimated_delivery} onChange={(e) => setF({ ...f, estimated_delivery: e.target.value })} /></Labeled>
       </div>
       <div className="mt-4 flex flex-wrap gap-2 justify-between items-center">
         <div className="flex gap-2">
@@ -1165,7 +1111,7 @@ function TabTracking({ o, patch }: { o: any; patch: (p: any) => void }) {
             className="border border-white/10 hover:border-white/30 text-white/60 rounded-sm px-3 py-2 text-[10px] font-mono tracking-[0.3em]">CLEAR</button>
         </div>
         <button onClick={() => patch({ courier: f.courier || null, tracking_number: f.tracking_number || null, tracking_url: f.tracking_url || null, estimated_delivery: f.estimated_delivery || null })}
-          className="bg-amber-300 text-black rounded-sm px-4 py-2 text-[10px] font-mono tracking-[0.3em] font-semibold">SAVE</button>
+          className="bg-amber-300 text-black rounded-sm px-4 py-2 text-[10px] font-mono tracking-[0.3em] font-semibold">Αποθήκευση</button>
       </div>
     </Card>
   );
@@ -1218,7 +1164,7 @@ function TabImages({ d, code, refresh }: any) {
               ? <img src={urls[img.file_path]} alt={img.file_name} className="w-full aspect-square object-cover" />
               : <div className="w-full aspect-square animate-pulse bg-white/5" />}
             <div className="px-2 py-1.5 text-[10px] font-mono text-white/60 truncate">{img.file_name}</div>
-            <button onClick={async () => { if (confirm("Delete image?")) { await delF({ data: { id: img.id, order_code: code } }); refresh(); } }}
+            <button onClick={async () => { if (confirm("Διαγραφή φωτογραφίας;")) { await delF({ data: { id: img.id, order_code: code } }); refresh(); } }}
               className="absolute top-1 right-1 bg-black/80 text-red-300 text-[10px] font-mono px-2 py-0.5 rounded opacity-0 group-hover:opacity-100">DEL</button>
           </div>
         ))}
@@ -1260,7 +1206,7 @@ function TabComments({ d, code, refresh }: any) {
             <div className="flex items-center justify-between text-[10px] font-mono tracking-wider text-white/40 mb-1">
               <span>{i.from?.toUpperCase()} · {i.visibility === "admin" ? "INTERNAL" : "VISIBLE TO CUSTOMER"}</span>
               <span>{new Date(i.created_at).toLocaleString()}
-                <button onClick={async () => { if (confirm("Delete comment?")) { await del({ data: { id: i.id, kind: i.kind, order_code: code } }); refresh(); } }}
+                <button onClick={async () => { if (confirm("Διαγραφή σχολίου;")) { await del({ data: { id: i.id, kind: i.kind, order_code: code } }); refresh(); } }}
                   className="ml-3 text-red-300/60 hover:text-red-300">DELETE</button>
               </span>
             </div>
@@ -1281,7 +1227,7 @@ function TabStatus({ o, patch }: { o: any; patch: (p: any) => void }) {
             {STATUS_FLOW.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
           </select>
         </Labeled>
-        <Labeled label="Priority">
+        <Labeled label="Προτεραιότητα">
           <select className={inp} value={o.priority ?? "normal"} onChange={(e) => patch({ priority: e.target.value })}>
             {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
@@ -1307,12 +1253,12 @@ function CustomersList({ onOpen }: { onOpen: (email: string) => void }) {
   useEffect(() => { const t = setTimeout(async () => setRows((await list({ data: { q } })) as any), 250); return () => clearTimeout(t); }, [q]); // eslint-disable-line
   return (
     <div className="p-6 lg:p-10 space-y-6">
-      <PageHeader kicker="CUSTOMERS" title="All Customers" subtitle={`${rows.length} unique customers`} />
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email, company…" className={inp + " max-w-md"} />
+      <PageHeader kicker="CUSTOMERS" title="Πελάτες" subtitle={`${rows.length} πελάτες`} />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση με όνομα, email ή εταιρεία…" className={inp + " max-w-md"} />
       <div className="border border-white/10 rounded-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[800px]">
           <thead className="bg-white/[0.03] text-[10px] font-mono tracking-[0.2em] text-white/40">
-            <tr><Th>Name</Th><Th>Email</Th><Th>Company</Th><Th>Orders</Th><Th>Spend</Th><Th>Last order</Th></tr>
+            <tr><Th>Όνομα</Th><Th>Email</Th><Th>Εταιρεία</Th><Th>Παραγγελίες</Th><Th>Συνολική αξία</Th><Th>Τελευταία παραγγελία</Th></tr>
           </thead>
           <tbody>
             {rows.map((c) => (
@@ -1336,12 +1282,12 @@ function CustomerDetail({ email, onBack, onOpenOrder }: { email: string; onBack:
   const get = useServerFn(panelGetCustomer);
   const [d, setD] = useState<any | null>(null);
   useEffect(() => { get({ data: { email } }).then(setD); }, [email]); // eslint-disable-line
-  if (!d) return <div className="p-10 text-xs text-white/40 font-mono">LOADING…</div>;
+  if (!d) return <div className="p-10 text-xs text-white/40 font-mono">Φόρτωση…</div>;
   return (
     <div className="p-6 lg:p-10 space-y-6">
-      <button onClick={onBack} className="text-[10px] font-mono tracking-[0.3em] text-white/40 hover:text-white">← ALL CUSTOMERS</button>
+      <button onClick={onBack} className="min-h-11 text-sm text-white/60 hover:text-white">← Όλοι οι πελάτες</button>
       <PageHeader kicker="CUSTOMER" title={email} subtitle={`${d.orders.length} orders on file`} />
-      <Card title="All orders">
+      <Card title="Παραγγελίες">
         <ul className="divide-y divide-white/5">
           {d.orders.map((o: any) => (
             <li key={o.id}>
@@ -1370,7 +1316,7 @@ function TrackingList({ onOpen }: { onOpen: (c: string) => any }) {
       <div className="border border-white/10 rounded-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[800px]">
           <thead className="bg-white/[0.03] text-[10px] font-mono tracking-[0.2em] text-white/40">
-            <tr><Th>Order</Th><Th>Customer</Th><Th>Courier</Th><Th>Tracking</Th><Th>Created</Th></tr>
+            <tr><Th>Παραγγελία</Th><Th>Πελάτης</Th><Th>Μεταφορική</Th><Th>Tracking</Th><Th>Υποβολή</Th></tr>
           </thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-xs text-white/40">No active shipments.</td></tr>}
@@ -1434,12 +1380,12 @@ function NotificationsPanel() {
 function SettingsPanel() {
   return (
     <div className="p-6 lg:p-10 space-y-6">
-      <PageHeader kicker="CONFIGURATION" title="Settings" subtitle="Company, email and integrations" />
+      <PageHeader kicker="CONFIGURATION" title="Ρυθμίσεις" subtitle="Company, email and integrations" />
       <div className="grid md:grid-cols-2 gap-4">
-        <Card title="Company Information">
+        <Card title="Στοιχεία εταιρείας">
           <Row k="Legal name" v="TOREO" />
           <Row k="Email" v="INFO@TOREO.GR" />
-          <Row k="Phone" v="+30 231 504 6000" />
+          <Row k="Τηλέφωνο" v="+30 231 504 6000" />
           <Row k="Address" v="Thessaloniki, Greece" />
           <Row k="Business hours" v="Mon–Fri · 09:00 – 18:00 EET" />
         </Card>
@@ -1447,12 +1393,12 @@ function SettingsPanel() {
           <Row k="Provider" v="Resend via Lovable gateway" />
           <Row k="From" v="TOREO Notifications" />
           <Row k="Reply-to" v="INFO@TOREO.GR" />
-          <Row k="Status" v={<span className="text-emerald-300">CONFIGURED</span>} />
+          <Row k="Κατάσταση" v={<span className="text-emerald-300">CONFIGURED</span>} />
         </Card>
-        <Card title="Courier Integrations">
+        <Card title="Μεταφορικές">
           {COURIERS.map((c) => <Row key={c} k={c} v="Manual entry" />)}
         </Card>
-        <Card title="Default Order Status">
+        <Card title="Αρχική κατάσταση">
           <Row k="New submission" v={STATUS_LABEL.quote_received} />
           <Row k="Manual order" v={STATUS_LABEL.quote_received} />
         </Card>
@@ -1475,7 +1421,7 @@ function UsersPanel() {
       <Card title="Roles & permissions">
         <table className="w-full text-sm">
           <thead className="text-[10px] font-mono tracking-[0.2em] text-white/40">
-            <tr><Th>Role</Th><Th>Orders</Th><Th>Customers</Th><Th>Settings</Th><Th>Logs</Th></tr>
+            <tr><Th>Role</Th><Th>Παραγγελίες</Th><Th>Customers</Th><Th>Ρυθμίσεις</Th><Th>Logs</Th></tr>
           </thead>
           <tbody>
             {[
@@ -1529,7 +1475,7 @@ function LogsPanel() {
 }
 
 // ============= PRIMITIVES =============
-const inp = "w-full bg-black/40 border border-white/10 rounded-sm px-3 py-2 text-sm placeholder:text-white/30 focus:border-white/40 outline-none";
+const inp = "min-h-11 text-base w-full bg-black/40 border border-white/10 rounded-sm px-3 py-2 text-sm placeholder:text-white/30 focus:border-white/40 outline-none";
 
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -1546,7 +1492,7 @@ function Select({ value, onChange, options }: { value: string; onChange: (v: str
     </select>
   );
 }
-function Th({ children }: any) { return <th className="px-4 py-2.5 text-left font-normal">{children}</th>; }
+function Th({ children }: any) { return <th className="min-h-11 px-4 py-2.5 text-left font-normal">{children}</th>; }
 function Td({ children, className = "" }: any) { return <td className={`px-4 py-2.5 ${className}`}>{children}</td>; }
 
 function PageHeader({ kicker, title, subtitle, right }: { kicker: string; title: string; subtitle?: string; right?: React.ReactNode }) {
@@ -1645,7 +1591,7 @@ function AcceptForm({ defaultPrice, defaultEmail, onSubmit, busy }: { defaultPri
       </label>
       <label className="flex items-center gap-2"><input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} /> Send email now</label>
       <button disabled={busy} onClick={() => onSubmit({ accepted_price: Number(price) || 0, currency: "EUR", delivery_time: delivery || null, payment_terms: terms || null, customer_message: msg || null, recipient_email: email || null, send_email: send })}
-        className="px-4 py-2 bg-emerald-500 text-black text-[11px] font-mono tracking-widest uppercase rounded-sm disabled:opacity-40">
+        className="min-h-11 px-4 py-2 bg-emerald-500 text-black text-[11px] font-mono tracking-widest uppercase rounded-sm disabled:opacity-40">
         {busy ? "Accepting…" : "✓ Confirm & Accept"}
       </button>
     </div>
@@ -1685,7 +1631,7 @@ function DeclineForm({ defaultEmail, onSubmit, busy }: { defaultEmail: string; o
       </label>
       <label className="flex items-center gap-2"><input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} /> Send email now</label>
       <button disabled={busy} onClick={() => onSubmit({ reason_code: reason, reason_text: reasonText || null, customer_message: msg || null, recipient_email: email || null, send_email: send })}
-        className="px-4 py-2 bg-red-500 text-black text-[11px] font-mono tracking-widest uppercase rounded-sm disabled:opacity-40">
+        className="min-h-11 px-4 py-2 bg-red-500 text-black text-[11px] font-mono tracking-widest uppercase rounded-sm disabled:opacity-40">
         {busy ? "Declining…" : "✕ Confirm & Decline"}
       </button>
     </div>

@@ -6,7 +6,10 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 // ----- helpers ---------------------------------------------------------------
 
 async function getUser() {
-  const { supabase } = await import("@/integrations/supabase/client");
+  const { createClient } = await import("@supabase/supabase-js");
+  const supabase = createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const headers = getRequestHeaders();
   const authHeader = headers.get("authorization");
   if (!authHeader) return null;
@@ -296,13 +299,8 @@ export const getOrderFileUrl = createServerFn({ method: "POST" })
       .eq("id", file.order_id)
       .single();
     if (!order) throw new Error("Not found");
-    const { data: roleRow } = await supabaseAdmin
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", u.user.id)
-      .eq("role", "admin")
-      .maybeSingle();
-    const isAdmin = !!roleRow;
+    const { isAdminRequest } = await import("@/lib/admin/guard.server");
+    const isAdmin = await isAdminRequest();
     if (!isAdmin && (order?.user_id !== u.user.id || file.visibility !== "customer")) {
       throw new Error("Forbidden");
     }
@@ -327,6 +325,8 @@ export const trackOrder = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("track_order");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -448,6 +448,8 @@ export const trackPostMessage = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("track_message");
     const { supabaseAdmin, order } = await verifyTrackedOrder(data.order_code, data.email);
     await supabaseAdmin.from("order_messages").insert({
       order_id: order.id,
@@ -455,7 +457,8 @@ export const trackPostMessage = createServerFn({ method: "POST" })
       body: data.body,
     });
     await supabaseAdmin.from("admin_notifications").insert({
-      title: `New customer message · ${order.order_code}`,
+      title: `Νέο μήνυμα πελάτη · ${order.order_code}`,
+      order_code: order.order_code,
       body: data.body.slice(0, 400),
     });
     return { ok: true as const };
@@ -483,6 +486,8 @@ export const trackRequestChange = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit("track_change");
     const { supabaseAdmin, order } = await verifyTrackedOrder(data.order_code, data.email);
     const typeLabel = CHANGE_TYPES[data.request_type];
 
@@ -742,16 +747,8 @@ export const adminUploadOrderFile = createServerFn({ method: "POST" })
   });
 
 export const meIsAdmin = createServerFn({ method: "POST" }).handler(async () => {
-  const u = await getUser();
-  if (!u) return { admin: false };
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", u.user.id)
-    .eq("role", "admin")
-    .maybeSingle();
-  return { admin: !!data };
+  const { isAdminRequest } = await import("@/lib/admin/guard.server");
+  return { admin: await isAdminRequest() };
 });
 
 export { STATUS_FLOW, STATUS_LABEL };
