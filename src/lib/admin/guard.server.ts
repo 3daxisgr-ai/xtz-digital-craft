@@ -8,6 +8,8 @@ import {
   canDisableFallback,
   constantTimeEqual,
   decideAdminAccess,
+  fallbackCookieOptions,
+  fallbackOriginAllowed,
   fallbackUsable,
   type GuardDecision,
   type GuardFacts,
@@ -32,12 +34,22 @@ function adminPassword(): string | null {
 async function fallbackSession() {
   const pw = adminPassword();
   if (!pw) return null;
+  let host: string | null = null;
+  let origin: string | null = null;
+  try {
+    host = getRequestHeader("host") ?? null;
+    origin = getRequestHeader("origin") ?? null;
+  } catch {
+    /* outside a request: retain the safe production cookie defaults */
+  }
+  if (!fallbackOriginAllowed(host, origin)) return null;
+  // The same config is used for creation, reads and clear(), including cookie attributes.
   // eslint-disable-next-line react-hooks/rules-of-hooks -- TanStack server session helper, not a React hook
   return useSession<FallbackSession>({
     password: hex(await sha256(`toreo-admin-session:v2:${pw}`)),
     name: SESSION_NAME,
     maxAge: SESSION_MAX_AGE,
-    cookie: { httpOnly: true, secure: true, sameSite: "lax", path: "/" },
+    cookie: fallbackCookieOptions(host),
   });
 }
 

@@ -20,6 +20,44 @@ export type GuardDecision =
   | { ok: true; via: AdminVia; userId: string | null; actor: string }
   | { ok: false; reason: "no_session" | "not_admin" | "mfa_required" };
 
+
+export type FallbackCookieOptions = {
+  httpOnly: true;
+  secure: true;
+  sameSite: "lax" | "none";
+  partitioned?: true;
+  path: "/";
+};
+
+/** Only real Lovable preview hosts need a cross-site iframe cookie. */
+export function isLovablePreviewHost(host: string | null | undefined): boolean {
+  if (!host) return false;
+  try {
+    const hostname = new URL(`https://${host.trim()}`).hostname.toLowerCase();
+    return (hostname.startsWith("id-preview--") && hostname.endsWith(".lovable.app")) ||
+      hostname.endsWith(".lovableproject.com");
+  } catch {
+    return false;
+  }
+}
+
+/** Production keeps the existing Lax cookie; exact preview hosts use partitioned cross-site cookies. */
+export function fallbackCookieOptions(host: string | null | undefined): FallbackCookieOptions {
+  if (isLovablePreviewHost(host))
+    return { httpOnly: true, secure: true, sameSite: "none", partitioned: true, path: "/" };
+  return { httpOnly: true, secure: true, sameSite: "lax", path: "/" };
+}
+
+/** SameSite=None removes the browser's cross-site request protection, so check Origin on previews. */
+export function fallbackOriginAllowed(host: string | null | undefined, origin: string | null | undefined): boolean {
+  if (!isLovablePreviewHost(host) || origin == null) return true;
+  try {
+    return new URL(origin.trim()).origin === new URL(`https://${host?.trim()}`).origin;
+  } catch {
+    return false;
+  }
+}
+
 /** The temporary password works only while the setting is on AND a real password is configured. */
 export function fallbackUsable(f: Pick<GuardFacts, "fallbackEnabled" | "passwordConfigured">) {
   return f.fallbackEnabled && f.passwordConfigured;

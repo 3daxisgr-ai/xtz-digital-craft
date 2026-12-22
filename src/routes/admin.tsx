@@ -64,6 +64,10 @@ type Section =
   | "notifications" | "settings" | "users" | "logs" | "messages" | "automations" | "production";
 
 // ============= ROOT =============
+function isUnauthorized(error: unknown) {
+  return error === "Unauthorized" || (error instanceof Error && error.message === "Unauthorized");
+}
+
 function AdminApp() {
   const queryClient = useQueryClient();
   const check = useServerFn(adminCheck);
@@ -72,6 +76,39 @@ function AdminApp() {
   const [section, setSection] = useState<Section>("dashboard");
   const [openOrderCode, setOpenOrderCode] = useState<string | null>(null);
   const [openCustomerEmail, setOpenCustomerEmail] = useState<string | null>(null);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
+  const sessionExpired = useRef(false);
+
+  useEffect(() => {
+    const expire = (error: unknown) => {
+      if (!isUnauthorized(error) || sessionExpired.current) return;
+      sessionExpired.current = true;
+      void queryClient.cancelQueries().catch(() => {});
+      queryClient.clear();
+      setOpenOrderCode(null);
+      setOpenCustomerEmail(null);
+      setSessionNotice("Η σύνδεση έληξε. Συνδεθείτε ξανά.");
+      setPhase("login");
+    };
+    const unsubscribeQuery = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "error") expire(event.action.error);
+    });
+    const unsubscribeMutation = queryClient.getMutationCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "error") expire(event.action.error);
+    });
+    // Direct server calls outside React Query report an expired session here, not as unhandled rejections.
+    const rejection = (event: PromiseRejectionEvent) => {
+      if (!isUnauthorized(event.reason)) return;
+      event.preventDefault();
+      expire(event.reason);
+    };
+    window.addEventListener("unhandledrejection", rejection);
+    return () => {
+      unsubscribeQuery();
+      unsubscribeMutation();
+      window.removeEventListener("unhandledrejection", rejection);
+    };
+  }, [queryClient]);
 
   useEffect(() => {
     (async () => {
@@ -87,7 +124,7 @@ function AdminApp() {
   if (phase === "check") {
     return <div className="min-h-screen bg-[#0a0d12] text-white/40 text-xs font-mono flex items-center justify-center">Έλεγχος σύνδεσης…</div>;
   }
-  if (phase === "login") return <AdminSignIn onSuccess={() => setPhase("ready")} />;
+  if (phase === "login") return <AdminSignIn notice={sessionNotice} onSuccess={() => { sessionExpired.current = false; setSessionNotice(null); setPhase("ready"); }} />;
 
   return (
     <div className="min-h-screen bg-[#0a0d12] text-white flex">

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { canDisableFallback, constantTimeEqual, decideAdminAccess, type GuardFacts } from "./guard";
+import { canDisableFallback, constantTimeEqual, decideAdminAccess, fallbackCookieOptions, fallbackOriginAllowed, type GuardFacts } from "./guard";
 const base: GuardFacts = { user:null,isAdmin:false,aal:null,fallbackSession:false,fallbackEnabled:true,passwordConfigured:true };
 describe("admin access rules",()=>{
  it("denies no session",()=>expect(decideAdminAccess(base)).toEqual({ok:false,reason:"no_session"}));
@@ -11,6 +11,25 @@ describe("admin access rules",()=>{
  it("keeps temporary fallback but does not let it switch itself off",()=>{const d=decideAdminAccess({...base,fallbackSession:true});expect(d.ok).toBe(true);expect(canDisableFallback(d)).toBe(false);});
  it("only a 2FA admin can disable fallback",()=>expect(canDisableFallback(decideAdminAccess({...base,user:{id:"u",email:null},isAdmin:true,aal:"aal2"}))).toBe(true));
  it("compares digest bytes without early exit",()=>{expect(constantTimeEqual(new Uint8Array([1,2,3]),new Uint8Array([1,2,3]))).toBe(true);expect(constantTimeEqual(new Uint8Array([1,2,3]),new Uint8Array([1,2,4]))).toBe(false);expect(constantTimeEqual(new Uint8Array([1]),new Uint8Array([1,0]))).toBe(false);});
+});
+describe("temporary-session preview cookies",()=>{
+ it("uses partitioned SameSite=None cookies only on exact Lovable preview hosts",()=>{
+  for(const host of ["id-preview--abc.lovable.app","id-preview--abc.lovable.app:443","project.lovableproject.com"])
+   expect(fallbackCookieOptions(host)).toEqual({httpOnly:true,secure:true,sameSite:"none",partitioned:true,path:"/"});
+ });
+ it("keeps Lax cookies for production, missing hosts and lookalike domains",()=>{
+  for(const host of ["www.toreo.gr","toreo.lovable.app","id-preview--x.lovable.app.evil.com","evilid-preview--x.lovable.app","id-preview--x.lovable.app@evil.com",null,undefined,""])
+   expect(fallbackCookieOptions(host)).toEqual({httpOnly:true,secure:true,sameSite:"lax",path:"/"});
+ });
+ it("requires a present Origin on previews to be the request's own origin",()=>{
+  const host="id-preview--abc.lovable.app";
+  expect(fallbackOriginAllowed(host,null)).toBe(true);
+  expect(fallbackOriginAllowed(host,"https://id-preview--abc.lovable.app")).toBe(true);
+  expect(fallbackOriginAllowed(host,"https://id-preview--other.lovable.app")).toBe(false);
+  expect(fallbackOriginAllowed(host,"https://www.toreo.gr")).toBe(false);
+  expect(fallbackOriginAllowed(host,"null")).toBe(false);
+  expect(fallbackOriginAllowed("www.toreo.gr","https://example.com")).toBe(true);
+ });
 });
 const mocks=vi.hoisted(()=>({header:"",user:false,admin:false,aal:"aal1",session:false,enabled:true,useSession:vi.fn()}));
 vi.mock("@tanstack/react-start/server",()=>({getRequestHeader:(name:string)=>name==="authorization"?mocks.header:null,useSession:mocks.useSession}));
