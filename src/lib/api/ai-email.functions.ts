@@ -1,32 +1,14 @@
 // Admin AI + email workspace API.
 //
-// Everything here is cookie-session authed (ADMIN_PASSWORD) and runs
+// Everything here is authorised by the shared admin guard and runs
 // server-side only: AI keys and the service-role client never reach the
 // browser. AI may summarise, classify and DRAFT — it never sends. Sending is
 // a separate, explicitly confirmed call (`aiSendEmail`).
 
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 
-type AdminSession = { authed?: boolean; ts?: number };
-
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return {
-    password,
-    name: "skg3d_admin",
-    maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" },
-  };
-}
-
-async function requireAdminCookie() {
-  const session = await useSession<AdminSession>(sessionConfig());
-  if (!session.data.authed) throw new Error("Unauthorized");
-  return true;
-}
 
 async function db() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -69,7 +51,7 @@ function orderContext(o: any) {
 export const aiAnalyzeOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ orderCode: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const o = await loadOrder(data.orderCode);
     const { analyzeEmail } = await import("@/lib/ai/provider.server");
 
@@ -92,7 +74,7 @@ export const aiAnalyzeOrder = createServerFn({ method: "POST" })
 export const aiSaveSummary = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ orderCode: z.string().min(1), summary: z.string().max(8000) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const o = await loadOrder(data.orderCode);
     const sb = await db();
     const prev = (o.metadata ?? {}).ai_intake ?? {};
@@ -106,7 +88,7 @@ export const aiSaveSummary = createServerFn({ method: "POST" })
 export const aiGetIntake = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ orderCode: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const o = await loadOrder(data.orderCode);
     return { intake: (o.metadata ?? {}).ai_intake ?? null };
   });
@@ -115,7 +97,7 @@ export const aiGetIntake = createServerFn({ method: "GET" })
 export const aiNextAction = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ orderCode: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const o = await loadOrder(data.orderCode);
     const sb = await db();
     const { data: emails } = await sb
@@ -150,7 +132,7 @@ export const aiDraftEmail = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const o = await loadOrder(data.orderCode);
     const sb = await db();
     const { data: emails } = await sb
@@ -205,7 +187,7 @@ export const aiSendEmail = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const o = await loadOrder(data.orderCode);
     const sb = await db();
 
@@ -271,7 +253,7 @@ export type IntakeReviewRow = {
 
 /** Intake records flagged as duplicates / needing a human decision. */
 export const aiListDuplicates = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const sb = await db();
   const { data, error } = await sb
     .from("request_intake")
@@ -299,7 +281,7 @@ export const aiResolveDuplicate = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), action: z.enum(["keep_new", "confirm_duplicate", "ignore"]) }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const sb = await db();
     const patch: Record<string, unknown> = {
       review_state: data.action === "keep_new" ? "kept" : data.action === "confirm_duplicate" ? "merged" : "ignored",
@@ -314,7 +296,7 @@ export const aiResolveDuplicate = createServerFn({ method: "POST" })
 
 /** Counters for the dashboard "AI & EMAIL" panel. */
 export const aiInboxStats = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const sb = await db();
 
   const count = async (table: string, build: (q: any) => any) => {

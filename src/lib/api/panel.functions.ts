@@ -1,30 +1,12 @@
-// Admin Panel server functions — cookie-session authed (admin / ADMIN_PASSWORD).
+// Admin Panel server functions — authorised by the shared admin guard (src/lib/admin/guard.server.ts).
 // All endpoints check the session cookie set by adminLogin (admin.functions.ts).
 // They use the service-role client and never accept a user JWT.
 
 import { createServerFn } from "@tanstack/react-start";
-import { useSession, getRequestHeaders } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
+import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-type AdminSession = { authed?: boolean; ts?: number };
-const SESSION_NAME = "skg3d_admin";
-
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return {
-    password,
-    name: SESSION_NAME,
-    maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" },
-  };
-}
-
-async function requireAdminCookie() {
-  const session = await useSession<AdminSession>(sessionConfig());
-  if (!session.data.authed) throw new Error("Unauthorized");
-  return true;
-}
 
 function clientIp() {
   try {
@@ -64,7 +46,7 @@ async function logAction(action: string, target?: { type?: string; id?: string }
 // ---------------- DASHBOARD ----------------
 
 export const panelStats = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const counts = async (filter?: (q: any) => any) => {
@@ -117,7 +99,7 @@ const orderListInput = z.object({
 export const panelListOrders = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => orderListInput.parse(d ?? {}))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let qb: any = supabaseAdmin
       .from("orders")
@@ -143,7 +125,7 @@ export const panelListOrders = createServerFn({ method: "POST" })
 export const panelGetOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin.from("orders").select("*").eq("order_code", data.order_code).maybeSingle();
     if (!order) throw new Error("Not found");
@@ -182,7 +164,7 @@ const updateOrderInput = z.object({
 export const panelUpdateOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => updateOrderInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Read previous status so we only email on real transitions.
     const { data: prev } = await supabaseAdmin
@@ -227,7 +209,7 @@ const createOrderInput = z.object({
 export const panelCreateOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => createOrderInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("orders")
@@ -242,7 +224,7 @@ export const panelCreateOrder = createServerFn({ method: "POST" })
 export const panelDeleteOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -280,7 +262,7 @@ const eventInput = z.object({
 export const panelAddEvent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => eventInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -309,7 +291,7 @@ export const panelAddEvent = createServerFn({ method: "POST" })
 export const panelDeleteEvent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), order_code: z.string() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("order_events").delete().eq("id", data.id);
     await logAction("event_deleted", { type: "order", id: data.order_code });
@@ -329,7 +311,7 @@ export const panelAddComment = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -371,7 +353,7 @@ export const panelDeleteComment = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), kind: z.enum(["message", "event"]), order_code: z.string() }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const table = data.kind === "message" ? "order_messages" : "order_events";
     await supabaseAdmin.from(table).delete().eq("id", data.id);
@@ -395,7 +377,7 @@ export const panelUploadFile = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -432,7 +414,7 @@ export const panelUploadFile = createServerFn({ method: "POST" })
 export const panelDeleteFile = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), order_code: z.string() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: f } = await supabaseAdmin.from("order_files").select("file_path").eq("id", data.id).maybeSingle();
     if (f?.file_path) {
@@ -447,7 +429,7 @@ export const panelDeleteFile = createServerFn({ method: "POST" })
 export const panelSignFile = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ path: z.string().min(1).max(500) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const bucket = data.path.startsWith("inquiry/") || data.path.startsWith("3dp/") ? "submission-files" : "order-files";
     const { data: signed, error } = await supabaseAdmin.storage.from(bucket).createSignedUrl(data.path, 60 * 30);
@@ -460,7 +442,7 @@ export const panelSignFile = createServerFn({ method: "POST" })
 export const panelListCustomers = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ q: z.string().trim().max(120).optional() }).parse(d ?? {}))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Customers = distinct emails from orders, joined with optional profile
     const { data: rows } = await supabaseAdmin
@@ -504,7 +486,7 @@ export const panelListCustomers = createServerFn({ method: "POST" })
 export const panelGetCustomer = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ email: z.string().email() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: orders } = await supabaseAdmin
       .from("orders")
@@ -519,7 +501,7 @@ export const panelGetCustomer = createServerFn({ method: "POST" })
 export const panelListLogs = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ q: z.string().trim().max(120).optional(), limit: z.number().int().min(1).max(500).default(200) }).parse(d ?? {}))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let qb: any = supabaseAdmin
       .from("admin_activity_log" as any)
@@ -536,7 +518,7 @@ export const panelListLogs = createServerFn({ method: "POST" })
 export const panelGlobalSearch = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ q: z.string().trim().min(1).max(120) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const q = data.q.replace(/[%_,]/g, " ");
     const [orders, quotes] = await Promise.all([
@@ -572,7 +554,7 @@ export const panelSendCustomerUpdate = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -616,7 +598,7 @@ export const panelSendCustomerUpdate = createServerFn({ method: "POST" })
 export const panelCompleteProduction = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -664,7 +646,7 @@ export const panelAssignPrinter = createServerFn({ method: "POST" })
     z.object({ order_code: z.string().min(1), machine_id: z.string().uuid().nullable() }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -717,7 +699,7 @@ export const panelMoveJobInQueue = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -770,7 +752,7 @@ export const panelMoveJobInQueue = createServerFn({ method: "POST" })
 export const panelGetOrderJob = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
@@ -797,7 +779,7 @@ export const panelGetOrderJob = createServerFn({ method: "POST" })
 // ---------------- FACTORY / PROFIT DASHBOARD (admin only) ----------------
 
 export const panelFactoryDashboard = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const todayStart = new Date();

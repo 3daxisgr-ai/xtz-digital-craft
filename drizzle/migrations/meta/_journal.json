@@ -99,6 +99,13 @@
       "when": 1796722729009,
       "tag": "0013_fix_printing_catalog_access",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797954651539,
+      "tag": "0014_back_office_security_intake_automation",
+      "breakpoints": true
     }
   ]
 }

@@ -1,20 +1,9 @@
 // TOREO AI Factory OS — Smart Factory Scheduler (Part 4.1)
 // Greedy load-balanced scheduler across active machines.
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 
-type AdminSession = { authed?: boolean; ts?: number };
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return { password, name: "skg3d_admin", maxAge: 60 * 60 * 8, cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" } };
-}
-async function requireAdminCookie() {
-  const s = await useSession<AdminSession>(sessionConfig());
-  if (!s.data.authed) throw new Error("Unauthorized");
-  return true;
-}
 
 const WORK_START_H = 8.5; // 08:30
 const WORK_END_H = 16;    // 16:00
@@ -52,7 +41,7 @@ function ceilToWorkingWindow(d: Date, allowOvernight: boolean): Date {
 // -------- Queue / listing --------
 
 export const panelListQueue = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [{ data: jobs }, { data: machines }, { data: blocks }] = await Promise.all([
     supabaseAdmin
@@ -70,7 +59,7 @@ export const panelListQueue = createServerFn({ method: "GET" }).handler(async ()
 // the earliest available finish time. Respects existing blocks and running jobs.
 
 export const panelRecomputeSchedule = createServerFn({ method: "POST" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const [{ data: machines }, { data: blocks }, { data: openJobs }] = await Promise.all([
@@ -183,7 +172,7 @@ export const panelRecomputeSchedule = createServerFn({ method: "POST" }).handler
 export const panelCreateJobForOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(1), overnight_ok: z.boolean().optional() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin.from("orders").select("id, order_code, service, material").eq("order_code", data.order_code).single();
     if (!order) throw new Error("Order not found");
@@ -234,7 +223,7 @@ export const panelUpdateJob = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const patch: any = { ...data.patch };
     if (patch.state === "running") patch.actual_start = new Date().toISOString();
@@ -273,7 +262,7 @@ export const panelUpdateJob = createServerFn({ method: "POST" })
 export const panelDeleteJob = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("production_jobs" as any).delete().eq("id", data.id);
     if (error) throw error;
@@ -295,7 +284,7 @@ export const panelAddMaintenance = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin.from("machine_calendar_blocks" as any).insert(data as any).select("*").single();
     if (error) throw error;
@@ -305,7 +294,7 @@ export const panelAddMaintenance = createServerFn({ method: "POST" })
 export const panelDeleteMaintenance = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("machine_calendar_blocks" as any).delete().eq("id", data.id);
     if (error) throw error;
@@ -315,7 +304,7 @@ export const panelDeleteMaintenance = createServerFn({ method: "POST" })
 // -------- Factory capacity summary --------
 
 export const panelFactoryCapacity = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [{ data: machines }, { data: jobs }] = await Promise.all([
     supabaseAdmin.from("machines" as any).select("id, name, status, active"),
@@ -337,7 +326,7 @@ export const panelFactoryCapacity = createServerFn({ method: "GET" }).handler(as
 // -------- Machine health & service tracking (Batch C) --------
 
 export const panelMachineHealth = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("machines" as any)
@@ -366,7 +355,7 @@ export const panelLogMachineService = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const patch: any = { hours_since_service: 0, last_service_at: new Date().toISOString() };
     if (data.new_interval_hours) patch.service_interval_hours = data.new_interval_hours;
@@ -395,7 +384,7 @@ export const panelUpdateMachineService = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { machine_id, ...patch } = data;
     if (Object.keys(patch).length === 0) return { ok: true };

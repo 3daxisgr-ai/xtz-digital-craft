@@ -2,25 +2,9 @@
 // Cookie-session authed like the rest of the admin panel. Nothing here sends mail, changes
 // mailbox flags/messages, writes to Notion or stores message content.
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 
-type AdminSession = { authed?: boolean };
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return {
-    password,
-    name: "skg3d_admin",
-    maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" },
-  };
-}
-async function requireAdminCookie() {
-  // eslint-disable-next-line react-hooks/rules-of-hooks -- TanStack server session helper, not a React hook
-  const s = await useSession<AdminSession>(sessionConfig());
-  if (!s.data.authed) throw new Error("Unauthorized");
-}
 
 type Fail = { ok: false; kind: string; error: string };
 async function guarded<T>(fn: () => Promise<T>): Promise<{ ok: true; data: T } | Fail> {
@@ -35,7 +19,7 @@ async function guarded<T>(fn: () => Promise<T>): Promise<{ ok: true; data: T } |
 const folder = z.string().trim().min(1).max(200);
 
 export const mailboxStatus = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { PAPAKI } = await import("@/lib/mail-sync/imap.server");
   const { SMTP } = await import("@/lib/mailbox/mailbox.server");
   return {
@@ -47,7 +31,7 @@ export const mailboxStatus = createServerFn({ method: "GET" }).handler(async () 
 });
 
 export const mailboxTest = createServerFn({ method: "POST" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { testConnection } = await import("@/lib/mailbox/mailbox.server");
   return guarded(testConnection);
 });
@@ -64,7 +48,7 @@ export const mailboxList = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { listMessages } = await import("@/lib/mailbox/mailbox.server");
     return guarded(() => listMessages(data));
   });
@@ -74,7 +58,7 @@ export const mailboxMessage = createServerFn({ method: "POST" })
     z.object({ folder, uid: z.number().int().positive() }).strict().parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { getMessage } = await import("@/lib/mailbox/mailbox.server");
     return guarded(() => getMessage(data));
   });
@@ -82,7 +66,7 @@ export const mailboxMessage = createServerFn({ method: "POST" })
 export const mailboxSmtpCheck = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ verifyLogin: z.boolean() }).strict().parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { assessSmtp } = await import("@/lib/mailbox/mailbox.server");
     return guarded(() => assessSmtp(data));
   });

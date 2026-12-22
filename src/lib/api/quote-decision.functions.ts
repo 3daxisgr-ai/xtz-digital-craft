@@ -1,19 +1,9 @@
 // Accept / decline decision workflow for admin.
 // Records a permanent decision, updates order status, and emails the customer.
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 
-type AdminSession = { authed?: boolean };
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return { password, name: "skg3d_admin", maxAge: 60 * 60 * 8, cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" } };
-}
-async function requireAdminCookie() {
-  const s = await useSession<AdminSession>(sessionConfig());
-  if (!s.data.authed) throw new Error("Unauthorized");
-}
 
 const acceptInput = z.object({
   order_code: z.string().min(1),
@@ -29,7 +19,7 @@ const acceptInput = z.object({
 export const acceptQuote = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => acceptInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order, error: e0 } = await supabaseAdmin
       .from("orders").select("*").eq("order_code", data.order_code).single();
@@ -102,7 +92,7 @@ const declineInput = z.object({
 export const declineQuote = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => declineInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order, error: e0 } = await supabaseAdmin
       .from("orders").select("*").eq("order_code", data.order_code).single();
@@ -164,7 +154,7 @@ export const declineQuote = createServerFn({ method: "POST" })
 export const listDecisions = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin.from("orders").select("id").eq("order_code", data.order_code).single();
     if (!order) return [];

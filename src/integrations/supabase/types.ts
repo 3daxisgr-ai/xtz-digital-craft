@@ -135,6 +135,9 @@ export type Database = {
           body: string | null
           created_at: string
           id: string
+          kind: string | null
+          link: string | null
+          order_code: string | null
           quote_id: string | null
           read: boolean
           title: string
@@ -144,6 +147,9 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
+          kind?: string | null
+          link?: string | null
+          order_code?: string | null
           quote_id?: string | null
           read?: boolean
           title: string
@@ -152,6 +158,9 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
+          kind?: string | null
+          link?: string | null
+          order_code?: string | null
           quote_id?: string | null
           read?: boolean
           title?: string
@@ -165,6 +174,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      admin_security_settings: {
+        Row: {
+          fallback_disabled_at: string | null
+          fallback_disabled_by: string | null
+          fallback_password_enabled: boolean
+          id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          fallback_disabled_at?: string | null
+          fallback_disabled_by?: string | null
+          fallback_password_enabled?: boolean
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          fallback_disabled_at?: string | null
+          fallback_disabled_by?: string | null
+          fallback_password_enabled?: boolean
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       ai_settings: {
         Row: {
@@ -255,6 +289,108 @@ export type Database = {
           prompt_tokens?: number | null
           provider?: string
           total_tokens?: number | null
+        }
+        Relationships: []
+      }
+      automation_log: {
+        Row: {
+          attempts: number
+          automation: string
+          created_at: string
+          detail: string | null
+          error: string | null
+          id: string
+          idempotency_key: string
+          order_code: string | null
+          order_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          automation: string
+          created_at?: string
+          detail?: string | null
+          error?: string | null
+          id?: string
+          idempotency_key: string
+          order_code?: string | null
+          order_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          automation?: string
+          created_at?: string
+          detail?: string | null
+          error?: string | null
+          id?: string
+          idempotency_key?: string
+          order_code?: string | null
+          order_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      automation_state: {
+        Row: {
+          id: number
+          last_error: string | null
+          last_ok: boolean | null
+          last_run_at: string | null
+          lock_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          last_error?: string | null
+          last_ok?: boolean | null
+          last_run_at?: string | null
+          lock_until?: string | null
+        }
+        Update: {
+          id?: number
+          last_error?: string | null
+          last_ok?: boolean | null
+          last_run_at?: string | null
+          lock_until?: string | null
+        }
+        Relationships: []
+      }
+      automations: {
+        Row: {
+          delay_days: number | null
+          emails_customer: boolean
+          enabled: boolean
+          enabled_at: string | null
+          key: string
+          position: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          delay_days?: number | null
+          emails_customer?: boolean
+          enabled?: boolean
+          enabled_at?: string | null
+          key: string
+          position?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          delay_days?: number | null
+          emails_customer?: boolean
+          enabled?: boolean
+          enabled_at?: string | null
+          key?: string
+          position?: number
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -730,6 +866,7 @@ export type Database = {
           notion_order_page_id: string | null
           notion_order_record: string | null
           refs: string[]
+          request_id: string | null
           sent_at: string | null
           snippet: string | null
           status: string
@@ -758,6 +895,7 @@ export type Database = {
           notion_order_page_id?: string | null
           notion_order_record?: string | null
           refs?: string[]
+          request_id?: string | null
           sent_at?: string | null
           snippet?: string | null
           status?: string
@@ -785,6 +923,7 @@ export type Database = {
           notion_order_page_id?: string | null
           notion_order_record?: string | null
           refs?: string[]
+          request_id?: string | null
           sent_at?: string | null
           snippet?: string | null
           status?: string
@@ -794,7 +933,15 @@ export type Database = {
           uid?: number | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "mail_sync_messages_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "mail_sync_requests"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mail_sync_request_keys: {
         Row: {
@@ -827,13 +974,20 @@ export type Database = {
         Row: {
           created_at: string
           customer_email: string | null
+          customer_name: string | null
           id: string
+          last_activity_at: string | null
+          last_customer_at: string | null
+          last_reply_at: string | null
           notion_claim_until: string | null
           notion_page_id: string | null
           order_code: string
           order_id: string | null
+          received_at: string | null
           removed_at: string | null
+          reply_state: string | null
           source: string
+          status: string | null
           subject: string | null
           updated_at: string
         }
@@ -841,26 +995,40 @@ export type Database = {
         Insert: {
           created_at?: string
           customer_email?: string | null
+          customer_name?: string | null
           id?: string
+          last_activity_at?: string | null
+          last_customer_at?: string | null
+          last_reply_at?: string | null
           notion_claim_until?: string | null
           notion_page_id?: string | null
           order_code: string
           order_id?: string | null
+          received_at?: string | null
           removed_at?: string | null
+          reply_state?: string | null
           source: string
+          status?: string | null
           subject?: string | null
           updated_at?: string
         }
         Update: {
           created_at?: string
           customer_email?: string | null
+          customer_name?: string | null
           id?: string
+          last_activity_at?: string | null
+          last_customer_at?: string | null
+          last_reply_at?: string | null
           notion_claim_until?: string | null
           notion_page_id?: string | null
           order_code?: string
           order_id?: string | null
+          received_at?: string | null
           removed_at?: string | null
+          reply_state?: string | null
           source?: string
+          status?: string | null
           subject?: string | null
           updated_at?: string
         }
@@ -1176,6 +1344,54 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      offer_response_links: {
+        Row: {
+          created_at: string
+          decision: string | null
+          document_id: string
+          expires_at: string
+          id: string
+          note: string | null
+          order_id: string
+          purpose: string
+          token_hash: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decision?: string | null
+          document_id: string
+          expires_at: string
+          id?: string
+          note?: string | null
+          order_id: string
+          purpose?: string
+          token_hash: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          decision?: string | null
+          document_id?: string
+          expires_at?: string
+          id?: string
+          note?: string | null
+          order_id?: string
+          purpose?: string
+          token_hash?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_response_links_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "admin_documents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       order_code_counters: {
         Row: {
@@ -2448,6 +2664,28 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          bucket: string
+          hits: number
+          key_hash: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          hits?: number
+          key_hash: string
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+          key_hash?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       request_intake: {
         Row: {
           ai_confidence: number | null
@@ -2755,6 +2993,46 @@ export type Database = {
         }
         Relationships: []
       }
+      system_health: {
+        Row: {
+          alert_open: boolean
+          component: string
+          consecutive_failures: number
+          last_alert_at: string | null
+          last_error: string | null
+          last_failure_at: string | null
+          last_success_at: string | null
+          next_attempt_at: string | null
+          ok: boolean | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_open?: boolean
+          component: string
+          consecutive_failures?: number
+          last_alert_at?: string | null
+          last_error?: string | null
+          last_failure_at?: string | null
+          last_success_at?: string | null
+          next_attempt_at?: string | null
+          ok?: boolean | null
+          updated_at?: string
+        }
+        Update: {
+          alert_open?: boolean
+          component?: string
+          consecutive_failures?: number
+          last_alert_at?: string | null
+          last_error?: string | null
+          last_failure_at?: string | null
+          last_success_at?: string | null
+          next_attempt_at?: string | null
+          ok?: boolean | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2927,6 +3205,10 @@ export type Database = {
           request_id: string
         }[]
       }
+      mail_sync_prune_runs: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       mail_sync_scheduler_status: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2949,6 +3231,20 @@ export type Database = {
         Returns: {
           number: string
           seq: number
+        }[]
+      }
+      rate_limit_hit: {
+        Args: {
+          _bucket: string
+          _increment?: boolean
+          _key_hash: string
+          _max: number
+          _window_seconds: number
+        }
+        Returns: {
+          allowed: boolean
+          current_hits: number
+          retry_after: number
         }[]
       }
       read_email_batch: {

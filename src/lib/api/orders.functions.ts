@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 
@@ -15,19 +16,6 @@ async function getUser() {
   return { user: data.user, token };
 }
 
-async function requireAdmin() {
-  const u = await getUser();
-  if (!u) throw new Error("Not authenticated");
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", u.user.id)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (!data) throw new Error("Not authorized");
-  return u;
-}
 
 const STATUS_FLOW = [
   "quote_received",
@@ -696,7 +684,7 @@ export const adminPostMessage = createServerFn({ method: "POST" })
     await supabaseAdmin.from("order_messages").insert({
       order_id: order.id,
       from_role: "admin",
-      author_id: u.user.id,
+      author_id: u.userId,
       body: data.body,
     });
     await sendCustomerEmail(

@@ -1,30 +1,12 @@
-// Admin email history API — cookie-session authed (ADMIN_PASSWORD).
+// Admin email history API — authorised by the shared admin guard.
 // Backs the Order Details email timeline, the details drawer, the retry
 // action and the dashboard delivery widget. Uses the service-role client;
 // `order_emails` is not exposed to anon/authenticated roles.
 
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 
-type AdminSession = { authed?: boolean; ts?: number };
-
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return {
-    password,
-    name: "skg3d_admin",
-    maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" },
-  };
-}
-
-async function requireAdminCookie() {
-  const session = await useSession<AdminSession>(sessionConfig());
-  if (!session.data.authed) throw new Error("Unauthorized");
-  return true;
-}
 
 const LIST_COLUMNS =
   "id, order_id, order_code, email_type, recipient, cc, sender, reply_to, subject, provider, provider_message_id, status, http_status, error_message, retry_count, attachments_count, sent_at, last_attempt_at, created_at";
@@ -57,7 +39,7 @@ export const adminListOrderEmails = createServerFn({ method: "GET" })
     z.object({ orderId: z.string().uuid().optional(), orderCode: z.string().optional() }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let q: any = (supabaseAdmin as any).from("order_emails").select(LIST_COLUMNS);
     if (data.orderId) q = q.eq("order_id", data.orderId);
@@ -72,7 +54,7 @@ export const adminListOrderEmails = createServerFn({ method: "GET" })
 export const adminGetEmail = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await (supabaseAdmin as any)
       .from("order_emails")
@@ -94,7 +76,7 @@ export const adminGetEmail = createServerFn({ method: "GET" })
 export const adminRetryEmail = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const sb = supabaseAdmin as any;
 
@@ -153,7 +135,7 @@ export const adminRetryEmail = createServerFn({ method: "POST" })
 
 /** Aggregate delivery stats for the admin dashboard widget. */
 export const adminEmailStats = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const sb = supabaseAdmin as any;
 

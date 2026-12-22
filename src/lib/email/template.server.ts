@@ -284,6 +284,8 @@ export async function sendBrandedEmail(opts: {
   attachments?: { filename: string; content: string }[];
   /** Optional history context: which order/email type this belongs to. */
   context?: import("@/lib/email/log.server").EmailLogContext;
+  /** Owner alerts about a broken component must not feed the health check they report on. */
+  skipHealth?: boolean;
 }): Promise<{ ok: boolean; error?: string; messageId?: string; status?: number }> {
   const { resolveEmailConfig, emailLog, emailError, maskEmail } = await import(
     "@/lib/email/config.server"
@@ -306,6 +308,7 @@ export async function sendBrandedEmail(opts: {
       opts.context,
     );
     await completeEmailLog(id, { ok: false, error: cfg.error });
+    if (!opts.skipHealth) await noteEmailHealth(false, cfg.error, undefined);
     return { ok: false, error: cfg.error };
   }
 
@@ -331,9 +334,21 @@ export async function sendBrandedEmail(opts: {
   const logId = await beginEmailLog(payload as any, opts.context);
   const result = await postEmailPayload(payload, "send");
   await completeEmailLog(logId, result);
+  if (!opts.skipHealth) await noteEmailHealth(result.ok, result.error, result.status);
 
   return { ok: result.ok, error: result.error, messageId: result.messageId, status: result.status };
 }
 
 
 
+
+/** Outgoing-email health: a rejected address (4xx validation) is not a system failure. */
+async function noteEmailHealth(ok: boolean, error: string | undefined, status: number | undefined) {
+  if (!ok && status !== undefined && status >= 400 && status < 500 && status !== 401 && status !== 403) return;
+  try {
+    const { recordHealth } = await import("@/lib/health.server");
+    await recordHealth("email", ok, error ?? null);
+  } catch {
+    /* never block email on bookkeeping */
+  }
+}

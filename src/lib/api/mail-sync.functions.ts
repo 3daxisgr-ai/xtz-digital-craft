@@ -1,32 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- service-role client follows the existing untyped admin-client pattern */
 // Admin controls for the info@toreo.gr -> Notion sync (cookie-session authed like the admin panel).
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 
-type AdminSession = { authed?: boolean };
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return {
-    password,
-    name: "skg3d_admin",
-    maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" },
-  };
-}
-async function requireAdminCookie() {
-  // eslint-disable-next-line react-hooks/rules-of-hooks -- TanStack server session helper, not a React hook
-  const s = await useSession<AdminSession>(sessionConfig());
-  if (!s.data.authed) throw new Error("Unauthorized");
-}
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin as any;
 }
 
 export const mailSyncOverview = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const db = await admin();
   const [settings, runs, review, state] = await Promise.all([
     db.from("mail_sync_settings").select("*").eq("id", 1).single(),
@@ -69,7 +53,7 @@ export const mailSyncOverview = createServerFn({ method: "GET" }).handler(async 
 export const mailSyncGetRun = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const db = await admin();
     const { data: run, error } = await db
       .from("mail_sync_runs")
@@ -83,7 +67,7 @@ export const mailSyncGetRun = createServerFn({ method: "POST" })
 export const mailSyncRun = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ mode: z.enum(["probe", "dry", "live"]) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { runMailSync } = await import("@/lib/mail-sync/sync.server");
     return runMailSync({ mode: data.mode, trigger: "admin" });
   });
@@ -108,7 +92,7 @@ export const mailSyncUpdateSettings = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const db = await admin();
     const { actor, ...patch } = data;
     const { data: row, error } = await db
@@ -134,7 +118,7 @@ export const mailSyncHistory = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { runHistory } = await import("@/lib/mail-sync/history.server");
     return runHistory(data);
   });
@@ -147,7 +131,7 @@ export const mailSyncApprovePreview = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { approvePreview } = await import("@/lib/mail-sync/history.server");
     return approvePreview(data.runId, data.actor);
   });
@@ -156,7 +140,7 @@ export const mailSyncApprovePreview = createServerFn({ method: "POST" })
 export const mailSyncReconcile = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ apply: z.boolean() }).strict().parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { reconcile } = await import("@/lib/mail-sync/canonical.server");
     return reconcile({ apply: data.apply, trigger: "admin" });
   });

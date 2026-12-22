@@ -2,7 +2,7 @@
 // factory settings (profit protection), readiness checks and admin overrides.
 // Cookie-session authed (admin panel). Uses Lovable AI Gateway for AI calls.
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 import { computePrice, type PriceInputs } from "@/lib/pricing";
 import {
@@ -14,17 +14,6 @@ import {
   type UseType,
 } from "@/lib/pricing-v2";
 
-type AdminSession = { authed?: boolean; ts?: number };
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return { password, name: "skg3d_admin", maxAge: 60 * 60 * 8, cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" } };
-}
-async function requireAdminCookie() {
-  const s = await useSession<AdminSession>(sessionConfig());
-  if (!s.data.authed) throw new Error("Unauthorized");
-  return true;
-}
 
 // ---------------- MACHINES ----------------
 
@@ -43,7 +32,7 @@ const machineInput = z.object({
 });
 
 export const panelListMachines = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.from("machines" as any).select("*").order("created_at", { ascending: false });
   if (error) throw error;
@@ -53,7 +42,7 @@ export const panelListMachines = createServerFn({ method: "GET" }).handler(async
 export const panelUpsertMachine = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid().optional(), patch: machineInput.partial() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.id) {
       const { data: row, error } = await supabaseAdmin.from("machines" as any).update(data.patch).eq("id", data.id).select("*").single();
@@ -68,7 +57,7 @@ export const panelUpsertMachine = createServerFn({ method: "POST" })
 export const panelDeleteMachine = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("machines" as any).delete().eq("id", data.id);
     if (error) throw error;
@@ -97,7 +86,7 @@ const materialInput = z.object({
 
 
 export const panelListMaterials = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.from("materials" as any).select("*").order("family").order("name");
   if (error) throw error;
@@ -107,7 +96,7 @@ export const panelListMaterials = createServerFn({ method: "GET" }).handler(asyn
 export const panelUpsertMaterial = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid().optional(), patch: materialInput.partial() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.id) {
       const { data: row, error } = await supabaseAdmin.from("materials" as any).update(data.patch).eq("id", data.id).select("*").single();
@@ -122,7 +111,7 @@ export const panelUpsertMaterial = createServerFn({ method: "POST" })
 export const panelDeleteMaterial = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Soft-disable instead of hard-delete: materials are never destroyed
     // (existing orders reference them for history + reporting).
@@ -142,7 +131,7 @@ export const panelSetMaterialStatus = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Keep `active` flag in sync with the disabled status so legacy queries
     // that still filter `.eq('active', true)` behave correctly.
@@ -157,7 +146,7 @@ export const panelSetMaterialStatus = createServerFn({ method: "POST" })
 // ---------------- FACTORY SETTINGS (profit protection) ----------------
 
 export const panelGetSettings = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin.from("factory_settings" as any).select("*").limit(1).maybeSingle();
   return data ?? null;
@@ -188,7 +177,7 @@ const settingsInput = z.object({
 export const panelUpdateSettings = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => settingsInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: existing } = await supabaseAdmin.from("factory_settings" as any).select("id").limit(1).maybeSingle();
     if (!existing) {
@@ -660,7 +649,7 @@ const analyzeInput = z.object({
 export const panelAnalyzeFile = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => analyzeInput.parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: order } = await supabaseAdmin
@@ -688,7 +677,7 @@ export const panelAnalyzeFile = createServerFn({ method: "POST" })
 export const panelListAnalyses = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin.from("orders").select("id").eq("order_code", data.order_code).single();
     if (!order) return [];
@@ -699,7 +688,7 @@ export const panelListAnalyses = createServerFn({ method: "POST" })
 export const panelDeleteAnalysis = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("project_analyses" as any).delete().eq("id", data.id);
     if (error) throw error;
@@ -825,7 +814,7 @@ export const panelApplyOverride = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cur } = await supabaseAdmin.from("project_analyses" as any).select("*").eq("id", data.id).maybeSingle();
     if (!cur) throw new Error("Analysis not found");
@@ -854,7 +843,7 @@ export const panelApplyOverride = createServerFn({ method: "POST" })
 export const panelReadinessCheck = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_code: z.string().min(1) }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin.from("orders")
       .select("id, order_code, status, quote_price, material, due_date")
@@ -934,7 +923,7 @@ export const getPublicPrintingMaterials = createServerFn({ method: "GET" }).hand
 export const panelRecalculatePrice = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: a } = await supabaseAdmin.from("project_analyses" as any).select("*").eq("id", data.id).maybeSingle();
     if (!a) throw new Error("Analysis not found");

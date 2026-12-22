@@ -1,25 +1,14 @@
 // TOREO AI Factory OS — Parts 4.2A + 4.2B: batching, overnight optimizer,
 // refined priority scoring, and live analytics.
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 
-type AdminSession = { authed?: boolean; ts?: number };
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return { password, name: "skg3d_admin", maxAge: 60 * 60 * 8, cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" } };
-}
-async function requireAdminCookie() {
-  const s = await useSession<AdminSession>(sessionConfig());
-  if (!s.data.authed) throw new Error("Unauthorized");
-  return true;
-}
 
 // ---------- 4.2A: batching by material/machine kind ----------
 // Groups queued jobs by (material_code, machine kind) to suggest print batches.
 
 export const panelBatchSuggest = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: jobs } = await supabaseAdmin
     .from("production_jobs" as any)
@@ -57,7 +46,7 @@ export const panelBatchSuggest = createServerFn({ method: "GET" }).handler(async
 // Also updates state via panelUpdateJob-style flag toggle.
 
 export const panelOvernightOptimize = createServerFn({ method: "POST" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: jobs } = await supabaseAdmin
     .from("production_jobs" as any)
@@ -75,7 +64,7 @@ export const panelOvernightOptimize = createServerFn({ method: "POST" }).handler
 // ---------- 4.2B: live analytics ----------
 
 export const panelLiveAnalytics = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const since30 = new Date(Date.now() - 30 * 864e5).toISOString();
   const since7 = new Date(Date.now() - 7 * 864e5).toISOString();

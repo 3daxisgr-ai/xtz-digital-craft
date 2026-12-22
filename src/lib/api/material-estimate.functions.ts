@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 
 const reqSchema = z.object({
@@ -55,13 +56,6 @@ export const estimateMaterial = createServerFn({ method: "POST" })
     }
   });
 
-async function requireAdmin() {
-  const { useSession } = await import("@tanstack/react-start/server");
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  const s = await useSession<{ authed?: boolean }>({ password, name: "skg3d_admin", maxAge: 60 * 60 * 8, cookie: { httpOnly: true, sameSite: "lax", path: "/" } });
-  if (!s.data.authed) throw new Error("Unauthorized");
-}
 
 /** Admin-only: full internal calculation for an order. */
 export const panelGetMaterialEstimates = createServerFn({ method: "POST" })

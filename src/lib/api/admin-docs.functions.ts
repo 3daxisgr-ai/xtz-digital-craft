@@ -3,19 +3,9 @@
 // Nothing is ever sent automatically; sending requires an approved document whose
 // PDF hash matches what the admin confirmed on screen.
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { z } from "zod";
 
-type AdminSession = { authed?: boolean };
-function sessionConfig() {
-  const raw = process.env.ADMIN_PASSWORD ?? "";
-  const password = (raw + "::skg3d-admin-session-pad-do-not-share::").padEnd(64, "x");
-  return { password, name: "skg3d_admin", maxAge: 60 * 60 * 8, cookie: { httpOnly: true, sameSite: "lax" as const, path: "/" } };
-}
-async function requireAdminCookie() {
-  const s = await useSession<AdminSession>(sessionConfig());
-  if (!s.data.authed) throw new Error("Unauthorized");
-}
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin as any;
@@ -39,7 +29,7 @@ async function renderAndStore(db: any, row: any, fields: any) {
 }
 
 export const docsListOrders = createServerFn({ method: "GET" }).handler(async () => {
-  await requireAdminCookie();
+  await requireAdmin();
   const db = await admin();
   const { data, error } = await db
     .from("orders")
@@ -53,7 +43,7 @@ export const docsListOrders = createServerFn({ method: "GET" }).handler(async ()
 export const docsList = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ order_id: z.string().uuid().optional() }).parse(d ?? {}))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const db = await admin();
     let q = db.from("admin_documents")
       .select("id, doc_type, number, order_id, order_code, customer_name, customer_email, status, approved_by, approved_at, sent_at, email_error, recipient, updated_at, created_at")
@@ -67,7 +57,7 @@ export const docsList = createServerFn({ method: "POST" })
 export const docsGet = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const db = await admin();
     const { data: row, error } = await db.from("admin_documents").select("*").eq("id", data.id).single();
     if (error || !row) throw new Error("Document not found");
@@ -77,7 +67,7 @@ export const docsGet = createServerFn({ method: "POST" })
 export const docsCreate = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ doc_type: z.enum(["offer", "order_form"]), order_id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const db = await admin();
     const { defaultOffer, defaultOrderForm, documentNumber } = await import("@/lib/admin-docs");
     const { data: order, error: e0 } = await db.from("orders").select("*").eq("id", data.order_id).single();
@@ -105,7 +95,7 @@ export const docsCreate = createServerFn({ method: "POST" })
 export const docsSaveDraft = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), fields: z.record(z.string(), z.any()), recipient: z.string().max(320).optional() }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const db = await admin();
     const { canEdit } = await import("@/lib/admin-docs");
     const { data: row } = await db.from("admin_documents").select("*").eq("id", data.id).single();
@@ -129,7 +119,7 @@ export const docsApprove = createServerFn({ method: "POST" })
     id: z.string().uuid(), approved_by: z.string().trim().min(2).max(120), pdf_sha256: z.string().length(64),
   }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const db = await admin();
     const { data: upd } = await db.from("admin_documents").update({
       status: "approved", approved_by: data.approved_by, approved_at: new Date().toISOString(), approved_pdf_sha256: data.pdf_sha256,
@@ -143,7 +133,7 @@ export const docsSend = createServerFn({ method: "POST" })
     id: z.string().uuid(), recipient: z.string().email(), pdf_sha256: z.string().length(64),
   }).parse(d))
   .handler(async ({ data }) => {
-    await requireAdminCookie();
+    await requireAdmin();
     const db = await admin();
     const { data: row } = await db.from("admin_documents").select("*").eq("id", data.id).single();
     if (!row) throw new Error("Document not found");

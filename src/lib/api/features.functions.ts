@@ -2,6 +2,7 @@
 // shipping list, project library, manufacturing report data. Reuses existing
 // order_files (folder='production_photos'), order_events, and orders tables.
 import { createServerFn } from "@tanstack/react-start";
+import { requireAdmin } from "@/lib/admin/guard.server";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 
@@ -22,15 +23,10 @@ async function requireUser() {
   return u;
 }
 
-async function isAdmin(userId: string) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  return !!data;
+/** Admin rights always go through the shared guard (role + verified 2FA, or the temporary password). */
+async function isAdmin(_userId: string) {
+  const { isAdminRequest } = await import("@/lib/admin/guard.server");
+  return isAdminRequest();
 }
 
 // ---------- LOYALTY ----------
@@ -114,8 +110,7 @@ export const listProductionPhotos = createServerFn({ method: "POST" })
 export const setPhotoCaption = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ file_id: z.string().uuid(), caption: z.string().max(200) }).parse(d))
   .handler(async ({ data }) => {
-    const u = await requireUser();
-    if (!(await isAdmin(u.user.id))) throw new Error("Forbidden");
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cur } = await supabaseAdmin.from("order_files").select("metadata").eq("id", data.file_id).maybeSingle();
     const meta = { ...((cur?.metadata as any) ?? {}), caption: data.caption };
@@ -294,8 +289,7 @@ export const listPublicReviews = createServerFn({ method: "GET" }).handler(async
 
 // Admin: list & approve reviews
 export const adminListReviews = createServerFn({ method: "GET" }).handler(async () => {
-  const u = await requireUser();
-  if (!(await isAdmin(u.user.id))) throw new Error("Forbidden");
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: rows } = await supabaseAdmin
     .from("reviews")
@@ -308,8 +302,7 @@ export const adminListReviews = createServerFn({ method: "GET" }).handler(async 
 export const adminSetReviewApproval = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), approved: z.boolean() }).parse(d))
   .handler(async ({ data }) => {
-    const u = await requireUser();
-    if (!(await isAdmin(u.user.id))) throw new Error("Forbidden");
+    await requireAdmin();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("reviews").update({ approved: data.approved }).eq("id", data.id);
     return { ok: true };
@@ -416,8 +409,7 @@ export const repeatOrder = createServerFn({ method: "POST" })
 
 // ---------- SHIPPING DASHBOARD ----------
 export const adminShippingList = createServerFn({ method: "GET" }).handler(async () => {
-  const u = await requireUser();
-  if (!(await isAdmin(u.user.id))) throw new Error("Forbidden");
+  await requireAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: rows } = await supabaseAdmin
     .from("orders")
